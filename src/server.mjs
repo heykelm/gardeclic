@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import {
   adsConfigured,
   excludeIpOnCampaigns,
+  isSyncOk,
 } from "./ads.mjs";
 import { enabledRuleNames, ruleOptions } from "./config.mjs";
 import { loadEnv } from "./env.mjs";
@@ -301,7 +302,7 @@ export async function handleRequest(req, res) {
             campaignIds: site.campaignIds,
             ip: hit.ip,
           });
-          if (!sync.skipped) {
+          if (isSyncOk(sync)) {
             await upsertBlock({
               ...result.block,
               synced: true,
@@ -395,7 +396,7 @@ export async function handleRequest(req, res) {
           campaignIds: site.campaignIds,
           ip,
         });
-        if (!sync.skipped) {
+        if (isSyncOk(sync)) {
           await upsertBlock({
             ...result.block,
             synced: true,

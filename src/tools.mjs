@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { homedir } from "node:os";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { adsConfigured, excludeIpOnCampaigns } from "./ads.mjs";
+import { adsConfigured, excludeIpOnCampaigns, isSyncOk } from "./ads.mjs";
 import { enabledRuleNames, publicOrigin, ruleOptions } from "./config.mjs";
 import { ensureEnvFile, upsertEnvFile } from "./envfile.mjs";
 import { loadEnv } from "./env.mjs";
@@ -247,7 +247,7 @@ export async function excludeIp(args = {}) {
       campaignIds: site.campaignIds,
       ip,
     });
-    if (!ads.skipped) {
+    if (isSyncOk(ads)) {
       await upsertBlock({ ...result.block, synced: true, updatedAt: new Date().toISOString() });
     }
   }

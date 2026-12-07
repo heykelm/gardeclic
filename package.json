@@ -3,7 +3,28 @@
   "version": "0.2.0",
   "private": false,
   "license": "MIT",
-  "description": "Self-hosted Google Ads click guard with an MCP installer. Named rules, multi-site, IP exclusions.",
+  "description": "Zero-dependency, self-hosted Google Ads click-fraud guard & MCP server. Named rules, cross-site detection, automatic IP exclusions.",
+  "homepage": "https://github.com/heykelm/gardeclic#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heykelm/gardeclic.git"
+  },
+  "bugs": {
+    "url": "https://github.com/heykelm/gardeclic/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "google-ads",
+    "click-fraud",
+    "ad-fraud",
+    "ip-exclusion",
+    "self-hosted",
+    "zero-dependencies",
+    "nodejs",
+    "cursor",
+    "claude"
+  ],
   "type": "module",
   "engines": {
     "node": ">=20"

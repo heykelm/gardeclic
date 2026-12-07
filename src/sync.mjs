@@ -1,4 +1,4 @@
-import { adsConfigured, excludeIpOnCampaigns } from "./ads.mjs";
+import { adsConfigured, excludeIpOnCampaigns, isSyncOk } from "./ads.mjs";
 import { loadBlocks, loadSites, upsertBlock } from "./store.mjs";
 
 export async function syncPendingBlocks() {
@@ -19,7 +19,7 @@ export async function syncPendingBlocks() {
       campaignIds: site.campaignIds,
       ip: block.ip,
     });
-    const ok = !sync.skipped && sync.results?.every((row) => row.status < 300);
+    const ok = isSyncOk(sync);
     if (ok) {
       await upsertBlock({ ...block, synced: true, updatedAt: new Date().toISOString() });
     }

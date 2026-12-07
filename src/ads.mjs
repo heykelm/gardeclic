@@ -25,6 +25,19 @@ export function adsConfigured() {
   return Boolean(adsHeaders());
 }
 
+/**
+ * Returns true only when every campaign exclusion call returned a 2xx HTTP status.
+ */
+export function isSyncOk(sync) {
+  return Boolean(
+    sync &&
+      !sync.skipped &&
+      Array.isArray(sync.results) &&
+      sync.results.length > 0 &&
+      sync.results.every((row) => row.status >= 200 && row.status < 300),
+  );
+}
+
 export async function excludeIpOnCampaigns({ customerId, campaignIds, ip }) {
   const headers = adsHeaders();
   if (!headers) {

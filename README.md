@@ -1,44 +1,67 @@
 # GardeClic
 
-A **free**, self-hosted guard for Google Ads clicks across **your sites** — taxis, marketplaces, local services, whatever you ship. It is not a ClickCease clone: no secret score, no fingerprinting, no paid quota.
+**Zero-dependency, self-hosted Google Ads click-fraud guard & MCP server.**
 
-You run one instance. Each site sends **paid clicks only** (`gclid` / `gbraid` / `wbraid`) plus the IP and user-agent your server sees. Named rules decide whether that IP is burning Ads spend. You get an email, a CSV, or a Google Ads IP exclusion.
+Protect Google Ads budgets across all your sites (local services, e-commerce, VTC/taxis, marketplaces) without paying monthly ClickCease/SaaS fees, without browser fingerprinting, and without black-box scores.
 
-Google Ads **does not give you the click IP**. That is why the collector sits on the landing page. Google’s cap: 500 IPs per campaign.
-
-## What it flags
-
-Rules live in `src/rules.mjs`. Each one has a name you can turn off in `.env`.
-
-| Rule | Meaning |
-| --- | --- |
-| `repeat_paid` | Too many paid clicks from one IP in the window (default 4 / 24 h) |
-| `network_repeat` | Same IP hits **several of your sites** (farm / competitor) |
-| `burst` | Too many paid clicks in a short burst (default 3 / 2 min) |
-| `click_id_reuse` | The same Ads click id shows up from **two IPs** (replay / sharing) |
-| `bot_ua` | Empty or automation user-agent (`curl`, headless, scrapers…) |
-| `hosting` | IP in cloud / hosting ranges (AWS, GCP, Azure, OVH, Hetzner, DO…) |
-| `ua_churn` | Too many different browsers from one IP in the window |
-
-Add extra hosting/VPN CIDRs in `data/hosting.cidrs` (see `hosting.cidrs.example`). This is a public-range heuristic, not a commercial IP-intel feed.
-
-## MCP (agent installs it for you)
-
-GardeClic is an MCP server. In Cursor, an agent that does not know Ads can still:
-
-- `gardeclic_setup` — `.env`, `data/`, `.cursor/mcp.json`, optional snippet on a Next/HTML site
-- `gardeclic_add_site` — id, host, Google Ads customer + campaigns
-- `gardeclic_set_alerts` — Resend email and/or webhook
-- `gardeclic_status` / `gardeclic_diagnose` — what is missing
-- `gardeclic_list_hits` / `gardeclic_list_blocks` / `gardeclic_exclude_ip` / `gardeclic_sync_ads`
-- `gardeclic_install_snippet` — patch `layout.tsx` or `index.html`
-
-```bash
-node src/cli.mjs init
-node src/cli.mjs serve
+```
+Landing Page (/s.js)  ──►  GardeClic (7 named rules)  ──►  Google Ads IP Exclusion
+  paid clicks only           repeat, burst, bots,           + Resend / Webhook alert
+  (gclid/gbraid/wbraid)      cloud CIDRs, cross-site        + CSV export & Dashboard
 ```
 
-Or from another repo, after clone:
+Google Ads **does not expose clicker IPs**. GardeClic runs a tiny first-party beacon on your landing pages, evaluates transparent rules on your own server, and pushes IPv4 exclusions directly to your Google Ads campaigns (up to Google's 500 IPs/campaign cap).
+
+---
+
+## Install in 10 seconds with your AI Agent
+
+Using **Antigravity**, **Cursor**, or **Claude Code**? You do not need to configure anything manually—just paste this prompt to your AI agent:
+
+> *"Clone `https://github.com/heykelm/gardeclic`, install its MCP server in this project, run `gardeclic_setup`, and inject the `/s.js` tracking snippet into my site."*
+
+---
+
+## What it flags (transparent rules)
+
+Rules live in [`src/rules.mjs`](src/rules.mjs). Every rule is named and can be toggled in `.env`:
+
+| Rule | What it detects |
+| --- | --- |
+| `repeat_paid` | Too many paid clicks from one IP in the window (default: 4 / 24h) |
+| `network_repeat` | Same IP hitting **multiple sites** in your portfolio (click farm / competitor) |
+| `burst` | Rapid-fire paid clicks in a short burst (default: 3 / 2 min) |
+| `click_id_reuse` | Same `gclid` / `gbraid` / `wbraid` replayed from **2+ distinct IPs** |
+| `bot_ua` | Empty or automation user-agent (`curl`, headless browsers, scrapers…) |
+| `hosting` | IPv4 in cloud / datacenter CIDRs (AWS, GCP, Azure, OVH, Hetzner, DO…) |
+| `ua_churn` | Too many distinct user-agents from a single IP in the window |
+
+Add extra hosting/VPN CIDRs in `data/hosting.cidrs` (see `hosting.cidrs.example`). This is a deterministic public-range heuristic, not a commercial IP-intel feed.
+
+---
+
+## MCP Server (10 tools for AI agents)
+
+GardeClic exposes a native stdio **Model Context Protocol (MCP)** server (`src/mcp.mjs`) with zero external dependencies:
+
+- `gardeclic_setup` — creates `.env`, `data/`, `.cursor/mcp.json`, and optionally patches your site
+- `gardeclic_diagnose` — checklist of what is missing (snippet, collector, alerts, Ads tokens)
+- `gardeclic_status` — live health snapshot (sites, rules, alerts, hit/block counts)
+- `gardeclic_add_site` — register a site with its Google Ads `customerId` and `campaignIds`
+- `gardeclic_install_snippet` — auto-patches Next.js `layout.{tsx,jsx,js}` or `index.html`
+- `gardeclic_set_alerts` — configure Resend email and/or webhook notifications
+- `gardeclic_list_hits` / `gardeclic_list_blocks` — inspect recent paid clicks and flagged IPs
+- `gardeclic_exclude_ip` / `gardeclic_sync_ads` — block an IPv4 and push exclusions to Google Ads
+
+### Connect to Cursor / Claude Desktop / Antigravity
+
+```bash
+git clone https://github.com/heykelm/gardeclic.git
+cd gardeclic
+node src/cli.mjs init
+```
+
+Add to your MCP config (see `mcp.example.json`):
 
 ```json
 {
@@ -48,73 +71,58 @@ Or from another repo, after clone:
       "args": ["/ABS/PATH/TO/gardeclic/src/mcp.mjs"],
       "env": {
         "GARDECLIC_HOME": "/ABS/PATH/TO/gardeclic",
-        "GARDECLIC_PROJECT": "/ABS/PATH/TO/the-site-repo"
+        "GARDECLIC_PROJECT": "/ABS/PATH/TO/your-site-repo"
       }
     }
   }
 }
 ```
 
-`gardeclic_setup` also registers the server in your user Cursor config (`~/.cursor/mcp.json`). Reload the window once. See `mcp.example.json`.
+---
 
-The collector stays HTTP (`/s.js` + `/collect`): browsers cannot speak MCP. The MCP talks to the same store as the collector.
+## Run & Deploy
 
-## Deploy on Vercel
-
-Vercel has no persistent disk. Pair the project with **Vercel KV** (Upstash) so hits and IP blocks survive.
-
-```bash
-vercel --prod
-```
-
-Then in the Vercel project: Storage → Create KV Database → connect it (injects `KV_REST_API_URL` / `KV_REST_API_TOKEN`). Set `GARDECLIC_DASHBOARD_KEY`, optional `GARDECLIC_ALERT_EMAIL` + `RESEND_API_KEY`, and `GARDECLIC_PUBLIC_ORIGIN=https://<your-app>.vercel.app`.
-
-Landing pages load:
-
-```html
-<script src="https://<your-app>.vercel.app/s.js" data-site="rideup"></script>
-```
-
-Local and Docker still use `data/` files.
-
-## Run it locally
+### Local / Node.js (`>= 20`)
 
 ```bash
 cp .env.example .env
 npm start
 ```
 
-`data/sites.json` is created from `sites.example.json`. Put every property there (`nicehub`, `rideup`, `taxilimo`, `serru24`, …) with its Google Ads customer and campaign ids. Open `http://localhost:8787/?key=your-key`.
+Open `http://localhost:8787/?key=your-key`. Put your sites in `data/sites.json` (created from `sites.example.json`).
 
-Docker:
+### Vercel (Serverless + KV)
+
+```bash
+vercel --prod
+```
+
+Attach a **Vercel KV (Upstash)** store (`KV_REST_API_URL` / `KV_REST_API_TOKEN`) so hits and blocks persist across invocations, then set `GARDECLIC_DASHBOARD_KEY` and `GARDECLIC_PUBLIC_ORIGIN=https://<your-app>.vercel.app`.
+
+### Docker
 
 ```bash
 docker build -t gardeclic .
 docker run --rm -p 8787:8787 --env-file .env -v gardeclic-data:/app/data gardeclic
 ```
 
-On each site:
+Add the beacon to any landing page:
 
 ```html
-<script src="https://YOUR-INSTANCE/s.js" data-site="rideup"></script>
+<script src="https://YOUR-INSTANCE/s.js" data-site="your-site-id"></script>
 ```
 
-`data-site` is the `id` in `sites.json`.
+---
 
-## Alerts
+## Alerts & What it does not do
 
-One email (Resend) and/or webhook when a **new** IP is flagged — not on every later click. Set `GARDECLIC_ALERT_EMAIL` + `RESEND_API_KEY`, or `GARDECLIC_WEBHOOK_URL`.
+- **Alerts:** Sends one email (Resend) and/or JSON webhook when a **new** IP is flagged (set `GARDECLIC_ALERT_EMAIL` + `RESEND_API_KEY`, or `GARDECLIC_WEBHOOK_URL`).
+- **Scope:** GardeClic does not fingerprint devices, does not force Google to issue click refunds, and does not see other advertisers' traffic. Cross-site detection (`network_repeat`) works across **your** own network of sites.
 
-## Free for everyone
-
-MIT license. Everyone runs **their own** instance. Your hits stay on your disk (`data/` is not committed).
-
-## What it does not do
-
-It does not fingerprint devices, it does not force Google to refund a click, and it does not see other advertisers’ traffic. Cross-site signal is **your** network of sites, which is the point of running one instance for the whole catalogue.
-
-## Tests
+## Tests & License
 
 ```bash
 npm test
 ```
+
+MIT License — zero npm dependencies (`node:http`, `node:fs`, `node:crypto`, `node:test`).
