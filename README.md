@@ -2,6 +2,12 @@
 
 **Zero-dependency, self-hosted Google Ads click-fraud guard & MCP server.**
 
+[![npm version](https://img.shields.io/npm/v/gardeclic.svg)](https://www.npmjs.com/package/gardeclic)
+[![npm downloads](https://img.shields.io/npm/dm/gardeclic.svg)](https://www.npmjs.com/package/gardeclic)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.heykelm%2Fgardeclic-6366f1.svg)](https://registry.modelcontextprotocol.io)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+
 Protect Google Ads budgets across all your sites (local services, e-commerce, VTC/taxis, marketplaces) without paying monthly ClickCease/SaaS fees, without browser fingerprinting, and without black-box scores.
 
 ```
