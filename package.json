@@ -1,5 +1,6 @@
 {
   "name": "gardeclic",
+  "mcpName": "io.github.heykelm/gardeclic",
   "version": "0.2.0",
   "private": false,
   "license": "MIT",
@@ -47,6 +48,7 @@
     "api",
     "docker-compose.yml",
     "README.md",
+    "server.json",
     "LICENSE",
     "Dockerfile",
     "Procfile",
