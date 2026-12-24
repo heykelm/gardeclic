@@ -1,6 +1,6 @@
-# GardeClic
+# GardeClic — Self-hosted Google Ads Click Guard
 
-**Zero-dependency, self-hosted Google Ads click-fraud guard & MCP server.**
+**Zero-dependency, open-source click-fraud guard & MCP server.**
 
 [![npm version](https://img.shields.io/npm/v/gardeclic.svg)](https://www.npmjs.com/package/gardeclic)
 [![npm downloads](https://img.shields.io/npm/dm/gardeclic.svg)](https://www.npmjs.com/package/gardeclic)
