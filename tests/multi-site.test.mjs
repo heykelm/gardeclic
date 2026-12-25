@@ -6,7 +6,16 @@ import os from "node:os";
 import path from "node:path";
 import { normalizeSiteId } from "../src/site-id.mjs";
 import { handleRequest } from "../src/server.mjs";
-import { appendHit, loadHits, loadBlocks, upsertBlock } from "../src/store.mjs";
+import {
+  appendHit,
+  loadHits,
+  loadHitsForEvaluation,
+  loadBlocks,
+  pruneHits,
+  storeName,
+  upsertBlock,
+} from "../src/store.mjs";
+import { resetSupabaseCaches } from "../src/store-supabase.mjs";
 
 async function withTempServer(envOverrides, fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), "gardeclic-multisite-"));
@@ -183,5 +192,51 @@ test("KV store prefixes hits and blocks keys by siteId", async () => {
   } finally {
     globalThis.fetch = prevFetch;
     process.env = prevEnv;
+  }
+});
+
+test("Supabase store uses low-egress queries, return=minimal, sb_secret_ headers, and hourly prune throttle", async () => {
+  const prevEnv = { ...process.env };
+  const prevFetch = globalThis.fetch;
+  const calls = [];
+
+  delete process.env.KV_REST_API_URL;
+  delete process.env.KV_REST_API_TOKEN;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  process.env.SUPABASE_URL = "https://proj.supabase.co";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test123";
+  resetSupabaseCaches();
+
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url: String(url), method: init.method || "GET", headers: init.headers || {}, body: init.body });
+    return {
+      ok: true,
+      status: init.headers?.Prefer?.includes("return=minimal") ? 204 : 200,
+      text: async () => "[]",
+    };
+  };
+
+  try {
+    assert.equal(storeName(), "supabase");
+
+    await appendHit({ id: "00000000-0000-0000-0000-000000000001", at: Date.now(), ip: "1.2.3.4", site: "client_s", gclid: "g1" }, "client_s");
+    assert.equal(calls[0].headers.apikey, "sb_secret_test123");
+    assert.equal(calls[0].headers.Authorization, undefined);
+    assert.equal(calls[0].headers.Prefer, "return=minimal");
+
+    await loadHitsForEvaluation({ at: Date.now(), ip: "1.2.3.4", gclid: "g1" }, "client_s", 24 * 60 * 60 * 1000);
+    assert.match(calls[1].url, /site_id=eq\.client_s/);
+    assert.match(calls[1].url, /select=id,site_id,at,ip,gclid,ua/);
+    assert.match(calls[1].url, /limit=50/);
+
+    await pruneHits(30 * 24 * 60 * 60 * 1000, "client_s");
+    await pruneHits(30 * 24 * 60 * 60 * 1000, "client_s");
+    const deletes = calls.filter((c) => c.method === "DELETE");
+    assert.equal(deletes.length, 1);
+  } finally {
+    globalThis.fetch = prevFetch;
+    process.env = prevEnv;
+    resetSupabaseCaches();
   }
 });

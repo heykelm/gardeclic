@@ -16,6 +16,7 @@ import {
   ensureData,
   loadBlocks,
   loadHits,
+  loadHitsForEvaluation,
   loadSites,
   pruneHits,
   storeName,
@@ -309,9 +310,10 @@ export async function handleRequest(req, res) {
         referrer: String(payload.referrer ?? "").slice(0, 400),
         ua: String(req.headers["user-agent"] ?? "").slice(0, 300),
       };
+      const opts = await ruleOptions();
       await pruneHits(RETENTION_DAYS * 24 * 60 * 60 * 1000, siteId);
-      const hits = await loadHits(siteId);
-      const verdict = evaluateHit(hit, [...hits, hit], await ruleOptions());
+      const hits = await loadHitsForEvaluation(hit, siteId, opts.windowMs);
+      const verdict = evaluateHit(hit, [...hits, hit], opts);
       await appendHit(hit, siteId);
       if (verdict.flagged) {
         const result = await upsertBlock(

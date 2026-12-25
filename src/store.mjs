@@ -1,5 +1,6 @@
 import * as file from "./store-file.mjs";
 import * as kv from "./store-kv.mjs";
+import * as supabase from "./store-supabase.mjs";
 
 export function kvConfigured() {
   return Boolean(
@@ -8,14 +9,21 @@ export function kvConfigured() {
   );
 }
 
+export function supabaseConfigured() {
+  return supabase.supabaseConfigured();
+}
+
 export function storeName() {
   if (kvConfigured()) return "kv";
+  if (supabaseConfigured()) return "supabase";
   if (process.env.VERCEL) return "file-ephemeral";
   return "file";
 }
 
 function backend() {
-  return kvConfigured() ? kv : file;
+  if (kvConfigured()) return kv;
+  if (supabaseConfigured()) return supabase;
+  return file;
 }
 
 export async function ensureData() {
@@ -35,6 +43,13 @@ export async function appendHit(hit, siteId = hit?.site) {
 }
 export async function loadHits(siteId = "default") {
   return backend().loadHits(siteId);
+}
+export async function loadHitsForEvaluation(hit, siteId = hit?.site, windowMs = 24 * 60 * 60 * 1000) {
+  const active = backend();
+  if (typeof active.loadHitsForEvaluation === "function") {
+    return active.loadHitsForEvaluation(hit, siteId, windowMs);
+  }
+  return active.loadHits(siteId);
 }
 export async function loadBlocks(siteId = "default") {
   return backend().loadBlocks(siteId);
