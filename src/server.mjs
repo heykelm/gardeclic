@@ -397,17 +397,6 @@ export async function handleRequest(req, res) {
       return;
     }
 
-    if (url.pathname === "/admin" || url.pathname === "/dashboard") {
-      if (!authorized(req, url)) {
-        html(res, 401, "Clé tableau de bord manquante.");
-        return;
-      }
-      const key = url.searchParams.get("key");
-      const keyQuery = key ? `?key=${encodeURIComponent(key)}` : "";
-      html(res, 200, dashboardPage(origin, keyQuery));
-      return;
-    }
-
     if (!authorized(req, url)) {
       json(res, 401, { error: "unauthorized" });
       return;

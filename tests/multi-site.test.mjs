@@ -197,7 +197,7 @@ test("KV store prefixes hits and blocks keys by siteId", async () => {
   }
 });
 
-test("GET / serves public install guide with no admin links while /admin and /dashboard require key", async () => {
+test("GET / serves public install guide with no admin links and no HTML /admin view is exposed", async () => {
   await withTempServer(
     {
       GARDECLIC_DASHBOARD_KEY: "secret-admin-key",
@@ -211,12 +211,10 @@ test("GET / serves public install guide with no admin links while /admin and /da
       assert.doesNotMatch(homeHtml, /\/admin|\/dashboard|\/api\/|\/export\.csv/);
 
       assert.equal((await fetch(`${baseUrl}/admin`)).status, 401);
-      assert.equal((await fetch(`${baseUrl}/dashboard`)).status, 401);
+      assert.equal((await fetch(`${baseUrl}/admin?key=secret-admin-key`)).status, 404);
+      assert.equal((await fetch(`${baseUrl}/dashboard?key=secret-admin-key`)).status, 404);
       assert.equal((await fetch(`${baseUrl}/api/hits`)).status, 401);
-
-      const adminOk = await fetch(`${baseUrl}/admin?key=secret-admin-key`);
-      assert.equal(adminOk.status, 200);
-      assert.match(await adminOk.text(), /Derniers clics payants/);
+      assert.equal((await fetch(`${baseUrl}/api/hits?key=secret-admin-key`)).status, 200);
     },
   );
 });
