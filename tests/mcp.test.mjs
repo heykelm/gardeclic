@@ -13,6 +13,12 @@ async function tmpHome() {
   process.env.GARDECLIC_SKIP_USER_MCP = "1";
   delete process.env.GARDECLIC_DASHBOARD_KEY;
   delete process.env.GARDECLIC_PUBLIC_ORIGIN;
+  delete process.env.KV_REST_API_URL;
+  delete process.env.KV_REST_API_TOKEN;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   return dir;
 }
 

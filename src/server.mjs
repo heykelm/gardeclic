@@ -184,8 +184,8 @@ function dashboardPage(origin, keyQuery) {
 
 function dashboardLink(origin) {
   const key = process.env.GARDECLIC_DASHBOARD_KEY;
-  if (!key) return origin;
-  return `${origin}/?key=${encodeURIComponent(key)}`;
+  if (!key) return `${origin}/admin`;
+  return `${origin}/admin?key=${encodeURIComponent(key)}`;
 }
 
 export function incomingUrl(req) {
@@ -257,7 +257,7 @@ export async function handleRequest(req, res) {
       return;
     }
 
-    if (url.pathname === "/install" && req.method === "GET") {
+    if ((url.pathname === "/" || url.pathname === "/install") && req.method === "GET") {
       const rawSite = url.searchParams.get("site");
       const siteId = normalizeSiteId(rawSite);
       if (!siteId) {
@@ -357,7 +357,7 @@ export async function handleRequest(req, res) {
       return;
     }
 
-    if (url.pathname === "/" || url.pathname === "/dashboard") {
+    if (url.pathname === "/admin" || url.pathname === "/dashboard") {
       if (!authorized(req, url)) {
         html(res, 401, "Clé tableau de bord manquante.");
         return;

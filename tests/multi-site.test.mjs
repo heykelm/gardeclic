@@ -26,6 +26,8 @@ async function withTempServer(envOverrides, fn) {
   delete process.env.KV_REST_API_TOKEN;
   delete process.env.UPSTASH_REDIS_REST_URL;
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   Object.assign(process.env, envOverrides);
 
   const server = createServer((req, res) => handleRequest(req, res));
@@ -193,6 +195,30 @@ test("KV store prefixes hits and blocks keys by siteId", async () => {
     globalThis.fetch = prevFetch;
     process.env = prevEnv;
   }
+});
+
+test("GET / serves public install guide with no admin links while /admin and /dashboard require key", async () => {
+  await withTempServer(
+    {
+      GARDECLIC_DASHBOARD_KEY: "secret-admin-key",
+      GARDECLIC_PUBLIC_ORIGIN: "https://gardeclic.nicehub.app",
+    },
+    async (baseUrl) => {
+      const home = await fetch(`${baseUrl}/`);
+      assert.equal(home.status, 200);
+      const homeHtml = await home.text();
+      assert.match(homeHtml, /Installer GardeClic en 3 étapes/);
+      assert.doesNotMatch(homeHtml, /\/admin|\/dashboard|\/api\/|\/export\.csv/);
+
+      assert.equal((await fetch(`${baseUrl}/admin`)).status, 401);
+      assert.equal((await fetch(`${baseUrl}/dashboard`)).status, 401);
+      assert.equal((await fetch(`${baseUrl}/api/hits`)).status, 401);
+
+      const adminOk = await fetch(`${baseUrl}/admin?key=secret-admin-key`);
+      assert.equal(adminOk.status, 200);
+      assert.match(await adminOk.text(), /Derniers clics payants/);
+    },
+  );
 });
 
 test("Supabase store uses low-egress queries, return=minimal, sb_secret_ headers, and hourly prune throttle", async () => {
