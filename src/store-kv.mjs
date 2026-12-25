@@ -68,8 +68,14 @@ async function setKey(key, value) {
 export async function ensureData() {
   const sites = await getKey(KEYS.sites, null);
   if (!sites) {
-    const example = JSON.parse(await readFile(path.join(packageRoot(), "sites.example.json"), "utf8"));
-    await setKey(KEYS.sites, example.sites ?? []);
+    let initialSites = [];
+    try {
+      const example = JSON.parse(await readFile(path.join(packageRoot(), "sites.example.json"), "utf8"));
+      initialSites = example.sites ?? [];
+    } catch {
+      // Serverless bundles may omit sites.example.json
+    }
+    await setKey(KEYS.sites, initialSites);
   }
 }
 

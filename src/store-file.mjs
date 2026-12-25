@@ -30,8 +30,13 @@ export async function ensureData() {
   try {
     await readFile(sitesPath(), "utf8");
   } catch {
-    const example = await readFile(path.join(packageRoot(), "sites.example.json"), "utf8");
-    await writeFile(sitesPath(), example);
+    let initial = '{\n  "sites": []\n}\n';
+    try {
+      initial = await readFile(path.join(packageRoot(), "sites.example.json"), "utf8");
+    } catch {
+      // Serverless bundles may omit sites.example.json
+    }
+    await writeFile(sitesPath(), initial);
   }
   await ensureSiteData("default");
 }
