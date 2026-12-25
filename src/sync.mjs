@@ -6,24 +6,23 @@ export async function syncPendingBlocks() {
     return { error: "ads_not_configured", results: [] };
   }
   const sites = await loadSites();
-  const blocks = await loadBlocks();
   const results = [];
-  for (const block of blocks) {
-    if (block.synced) continue;
-    const site =
-      sites.find((row) => row.customerId === block.customerId) ??
-      sites.find((row) => (block.sites || []).includes(row.id));
+  for (const site of sites) {
     if (!site?.customerId || !site.campaignIds?.length) continue;
-    const sync = await excludeIpOnCampaigns({
-      customerId: site.customerId,
-      campaignIds: site.campaignIds,
-      ip: block.ip,
-    });
-    const ok = isSyncOk(sync);
-    if (ok) {
-      await upsertBlock({ ...block, synced: true, updatedAt: new Date().toISOString() });
+    const blocks = await loadBlocks(site.id);
+    for (const block of blocks) {
+      if (block.synced) continue;
+      const sync = await excludeIpOnCampaigns({
+        customerId: site.customerId,
+        campaignIds: site.campaignIds,
+        ip: block.ip,
+      });
+      const ok = isSyncOk(sync);
+      if (ok) {
+        await upsertBlock({ ...block, synced: true, updatedAt: new Date().toISOString() }, site.id);
+      }
+      results.push({ site: site.id, ip: block.ip, ok, skipped: sync.skipped ?? false });
     }
-    results.push({ ip: block.ip, ok, skipped: sync.skipped ?? false });
   }
   return { results };
 }

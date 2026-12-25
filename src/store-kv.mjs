@@ -4,13 +4,24 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { packageRoot } from "./paths.mjs";
+import { normalizeSiteId } from "./site-id.mjs";
 
 const KEYS = {
   sites: "gardeclic:sites",
-  blocks: "gardeclic:blocks",
-  hits: "gardeclic:hits",
   cidrs: "gardeclic:cidrs",
 };
+
+function requireSiteId(siteId) {
+  const normalized = normalizeSiteId(siteId);
+  if (!normalized) throw new Error("invalid_site");
+  return normalized;
+}
+function hitsKey(siteId) {
+  return `gardeclic:${requireSiteId(siteId)}:hits`;
+}
+function blocksKey(siteId) {
+  return `gardeclic:${requireSiteId(siteId)}:blocks`;
+}
 
 function creds() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -60,8 +71,6 @@ export async function ensureData() {
     const example = JSON.parse(await readFile(path.join(packageRoot(), "sites.example.json"), "utf8"));
     await setKey(KEYS.sites, example.sites ?? []);
   }
-  if ((await getKey(KEYS.blocks, null)) == null) await setKey(KEYS.blocks, []);
-  if ((await getKey(KEYS.hits, null)) == null) await setKey(KEYS.hits, []);
 }
 
 export async function loadSites() {
@@ -104,28 +113,30 @@ export async function upsertSite(entry) {
   return sites.find((row) => row.id === id);
 }
 
-export async function loadHits() {
-  const raw = await getKey(KEYS.hits, []);
+export async function loadHits(siteId = "default") {
+  const raw = await getKey(hitsKey(siteId), []);
   return Array.isArray(raw) ? raw : [];
 }
 
-export async function appendHit(hit) {
-  const hits = await loadHits();
+export async function appendHit(hit, siteId = hit?.site) {
+  const id = requireSiteId(siteId);
+  const hits = await loadHits(id);
   hits.push(hit);
-  await setKey(KEYS.hits, hits);
+  await setKey(hitsKey(id), hits);
 }
 
-export async function loadBlocks() {
-  const raw = await getKey(KEYS.blocks, []);
+export async function loadBlocks(siteId = "default") {
+  const raw = await getKey(blocksKey(siteId), []);
   return Array.isArray(raw) ? raw : [];
 }
 
-export async function saveBlocks(blocks) {
-  await setKey(KEYS.blocks, blocks);
+export async function saveBlocks(blocks, siteId = "default") {
+  await setKey(blocksKey(siteId), blocks);
 }
 
-export async function upsertBlock(entry) {
-  const blocks = await loadBlocks();
+export async function upsertBlock(entry, siteId = entry?.sites?.[0]) {
+  const id = requireSiteId(siteId);
+  const blocks = await loadBlocks(id);
   const existing = blocks.find(
     (row) => row.ip === entry.ip && row.customerId === entry.customerId,
   );
@@ -135,7 +146,7 @@ export async function upsertBlock(entry) {
     existing.sites = [...new Set([...(existing.sites ?? []), ...(entry.sites ?? [])])];
     existing.updatedAt = entry.updatedAt;
     existing.synced = Boolean(entry.synced) || Boolean(existing.synced);
-    await saveBlocks(blocks);
+    await saveBlocks(blocks, id);
     return {
       block: existing,
       isNew: false,
@@ -143,7 +154,7 @@ export async function upsertBlock(entry) {
     };
   }
   blocks.push(entry);
-  await saveBlocks(blocks);
+  await saveBlocks(blocks, id);
   return {
     block: entry,
     isNew: true,
@@ -163,11 +174,12 @@ export async function loadExtraCidrs() {
   return [];
 }
 
-export async function pruneHits(maxAgeMs) {
-  const hits = await loadHits();
+export async function pruneHits(maxAgeMs, siteId = "default") {
+  const id = requireSiteId(siteId);
+  const hits = await loadHits(id);
   const cutoff = Date.now() - maxAgeMs;
   const kept = hits.filter((row) => Number(row.at) >= cutoff);
   if (kept.length === hits.length) return hits.length;
-  await setKey(KEYS.hits, kept);
+  await setKey(hitsKey(id), kept);
   return kept.length;
 }

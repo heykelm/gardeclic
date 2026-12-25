@@ -1,15 +1,28 @@
 import { mkdir, readFile, writeFile, appendFile } from "node:fs/promises";
 import path from "node:path";
 import { dataDir, packageRoot } from "./paths.mjs";
+import { normalizeSiteId } from "./site-id.mjs";
 
-function hitsPath() {
-  return path.join(dataDir(), "hits.jsonl");
+function requireSiteId(siteId) {
+  const normalized = normalizeSiteId(siteId);
+  if (!normalized) throw new Error("invalid_site");
+  return normalized;
 }
-function blocksPath() {
-  return path.join(dataDir(), "blocks.json");
+function siteDir(siteId) {
+  return path.join(dataDir(), "sites", requireSiteId(siteId));
+}
+function hitsPath(siteId) {
+  return path.join(siteDir(siteId), "hits.jsonl");
+}
+function blocksPath(siteId) {
+  return path.join(siteDir(siteId), "blocks.json");
 }
 function sitesPath() {
   return path.join(dataDir(), "sites.json");
+}
+
+async function ensureSiteData(siteId) {
+  await mkdir(siteDir(siteId), { recursive: true });
 }
 
 export async function ensureData() {
@@ -20,16 +33,7 @@ export async function ensureData() {
     const example = await readFile(path.join(packageRoot(), "sites.example.json"), "utf8");
     await writeFile(sitesPath(), example);
   }
-  try {
-    await readFile(blocksPath(), "utf8");
-  } catch {
-    await writeFile(blocksPath(), "[]\n");
-  }
-  try {
-    await readFile(hitsPath(), "utf8");
-  } catch {
-    await writeFile(hitsPath(), "");
-  }
+  await ensureSiteData("default");
 }
 
 export async function loadSites() {
@@ -72,12 +76,20 @@ export async function upsertSite(entry) {
   return sites.find((row) => row.id === id);
 }
 
-export async function appendHit(hit) {
-  await appendFile(hitsPath(), `${JSON.stringify(hit)}\n`);
+export async function appendHit(hit, siteId = hit?.site) {
+  const id = requireSiteId(siteId);
+  await ensureSiteData(id);
+  await appendFile(hitsPath(id), `${JSON.stringify(hit)}\n`);
 }
 
-export async function loadHits() {
-  const raw = await readFile(hitsPath(), "utf8");
+export async function loadHits(siteId = "default") {
+  const id = requireSiteId(siteId);
+  let raw = "";
+  try {
+    raw = await readFile(hitsPath(id), "utf8");
+  } catch {
+    return [];
+  }
   if (!raw.trim()) return [];
   return raw
     .trim()
@@ -92,16 +104,24 @@ export async function loadHits() {
     .filter(Boolean);
 }
 
-export async function loadBlocks() {
-  return JSON.parse(await readFile(blocksPath(), "utf8"));
+export async function loadBlocks(siteId = "default") {
+  const id = requireSiteId(siteId);
+  try {
+    return JSON.parse(await readFile(blocksPath(id), "utf8"));
+  } catch {
+    return [];
+  }
 }
 
-export async function saveBlocks(blocks) {
-  await writeFile(blocksPath(), `${JSON.stringify(blocks, null, 2)}\n`);
+export async function saveBlocks(blocks, siteId = "default") {
+  const id = requireSiteId(siteId);
+  await ensureSiteData(id);
+  await writeFile(blocksPath(id), `${JSON.stringify(blocks, null, 2)}\n`);
 }
 
-export async function upsertBlock(entry) {
-  const blocks = await loadBlocks();
+export async function upsertBlock(entry, siteId = entry?.sites?.[0]) {
+  const id = requireSiteId(siteId);
+  const blocks = await loadBlocks(id);
   const existing = blocks.find(
     (row) => row.ip === entry.ip && row.customerId === entry.customerId,
   );
@@ -111,7 +131,7 @@ export async function upsertBlock(entry) {
     existing.sites = [...new Set([...(existing.sites ?? []), ...(entry.sites ?? [])])];
     existing.updatedAt = entry.updatedAt;
     existing.synced = Boolean(entry.synced) || Boolean(existing.synced);
-    await saveBlocks(blocks);
+    await saveBlocks(blocks, id);
     return {
       block: existing,
       isNew: false,
@@ -119,7 +139,7 @@ export async function upsertBlock(entry) {
     };
   }
   blocks.push(entry);
-  await saveBlocks(blocks);
+  await saveBlocks(blocks, id);
   return {
     block: entry,
     isNew: true,
@@ -139,13 +159,15 @@ export async function loadExtraCidrs() {
   }
 }
 
-export async function pruneHits(maxAgeMs) {
-  const hits = await loadHits();
+export async function pruneHits(maxAgeMs, siteId = "default") {
+  const id = requireSiteId(siteId);
+  const hits = await loadHits(id);
   const cutoff = Date.now() - maxAgeMs;
   const kept = hits.filter((row) => Number(row.at) >= cutoff);
   if (kept.length === hits.length) return hits.length;
+  await ensureSiteData(id);
   await writeFile(
-    hitsPath(),
+    hitsPath(id),
     kept.map((row) => JSON.stringify(row)).join("\n") + (kept.length ? "\n" : ""),
   );
   return kept.length;

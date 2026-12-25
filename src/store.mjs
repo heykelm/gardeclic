@@ -30,20 +30,20 @@ export async function saveSites(sites) {
 export async function upsertSite(entry) {
   return backend().upsertSite(entry);
 }
-export async function appendHit(hit) {
-  return backend().appendHit(hit);
+export async function appendHit(hit, siteId = hit?.site) {
+  return backend().appendHit(hit, siteId);
 }
-export async function loadHits() {
-  return backend().loadHits();
+export async function loadHits(siteId = "default") {
+  return backend().loadHits(siteId);
 }
-export async function loadBlocks() {
-  return backend().loadBlocks();
+export async function loadBlocks(siteId = "default") {
+  return backend().loadBlocks(siteId);
 }
-export async function saveBlocks(blocks) {
-  return backend().saveBlocks(blocks);
+export async function saveBlocks(blocks, siteId = "default") {
+  return backend().saveBlocks(blocks, siteId);
 }
-export async function upsertBlock(entry) {
-  return backend().upsertBlock(entry);
+export async function upsertBlock(entry, siteId = entry?.sites?.[0]) {
+  return backend().upsertBlock(entry, siteId);
 }
 export async function loadExtraCidrs() {
   const fromStore = await backend().loadExtraCidrs();
@@ -53,6 +53,6 @@ export async function loadExtraCidrs() {
     .filter(Boolean);
   return [...fromStore, ...fromEnv];
 }
-export async function pruneHits(maxAgeMs) {
-  return backend().pruneHits(maxAgeMs);
+export async function pruneHits(maxAgeMs, siteId = "default") {
+  return backend().pruneHits(maxAgeMs, siteId);
 }

@@ -7,8 +7,10 @@ import {
 } from "./ads.mjs";
 import { enabledRuleNames, ruleOptions } from "./config.mjs";
 import { loadEnv } from "./env.mjs";
+import { installPage } from "./install-page.mjs";
 import { notifyAdmin } from "./notify.mjs";
 import { evaluateHit } from "./rules.mjs";
+import { normalizeSiteId } from "./site-id.mjs";
 import {
   appendHit,
   ensureData,
@@ -74,8 +76,7 @@ function snippet(origin, siteFromQuery) {
   return `/*! GardeClic — first-party paid-click beacon. No fingerprinting. */
 (function () {
   var script = document.currentScript || document.querySelector('script[src*="/s.js"]');
-  var site = ${JSON.stringify(siteFromQuery || "")} || (script && script.getAttribute("data-site"));
-  if (!site) return;
+  var site = ${JSON.stringify(siteFromQuery || "")} || (script && script.getAttribute("data-site")) || "default";
   var base = (script && script.src) ? script.src.replace(/\\/s\\.js(\\?.*)?$/, "") : ${JSON.stringify(origin)};
   var params = new URLSearchParams(location.search);
   var gclid = params.get("gclid") || params.get("gbraid") || params.get("wbraid") || "";
@@ -122,7 +123,8 @@ function dashboardPage(origin, keyQuery) {
   <p>Snippet : <code>&lt;script src="${origin}/s.js" data-site="TON_ID"&gt;&lt;/script&gt;</code></p>
   <p id="rules" class="muted"></p>
   <p><a href="/export.csv${keyQuery}">Export CSV des IP</a>
-    · <a href="/api/sync${keyQuery}" id="sync">Sync Ads</a></p>
+    · <a href="/api/sync${keyQuery}" id="sync">Sync Ads</a>
+    · <a href="/install">Guide d'installation client</a></p>
   <form id="manual" style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
     <input name="ip" placeholder="IP à exclure" required
       style="padding:.4rem .6rem;border-radius:6px;border:1px solid #2a2f3a;background:#1a1f29;color:#ececec" />
@@ -239,11 +241,36 @@ export async function handleRequest(req, res) {
     }
 
     if (url.pathname === "/s.js") {
+      const rawSite = url.searchParams.get("site");
+      const siteId = normalizeSiteId(rawSite);
+      if (!siteId) {
+        json(res, 400, { error: "invalid_site" });
+        return;
+      }
       text(
         res,
         200,
-        snippet(origin, url.searchParams.get("site") ?? ""),
+        snippet(origin, siteId),
         "application/javascript; charset=utf-8",
+      );
+      return;
+    }
+
+    if (url.pathname === "/install" && req.method === "GET") {
+      const rawSite = url.searchParams.get("site");
+      const siteId = normalizeSiteId(rawSite);
+      if (!siteId) {
+        json(res, 400, { error: "invalid_site" });
+        return;
+      }
+      html(
+        res,
+        200,
+        installPage({
+          origin: process.env.GARDECLIC_PUBLIC_ORIGIN || origin,
+          siteId: rawSite?.trim() ? siteId : "MON_SITE",
+          calcomUrl: process.env.CALCOM_AUDIT_URL || "",
+        }),
       );
       return;
     }
@@ -259,12 +286,18 @@ export async function handleRequest(req, res) {
         json(res, 400, { error: "invalid_json" });
         return;
       }
-      const sites = await loadSites();
-      const site = sites.find((row) => row.id === payload.site);
-      if (!site) {
-        json(res, 400, { error: "unknown_site" });
+      const siteId = normalizeSiteId(payload.site);
+      if (!siteId) {
+        json(res, 400, { error: "invalid_site" });
         return;
       }
+      const sites = await loadSites();
+      const site = sites.find((row) => row.id === siteId) ?? {
+        id: siteId,
+        host: "",
+        customerId: "",
+        campaignIds: [],
+      };
       const hit = {
         id: randomUUID(),
         at: Date.now(),
@@ -276,20 +309,23 @@ export async function handleRequest(req, res) {
         referrer: String(payload.referrer ?? "").slice(0, 400),
         ua: String(req.headers["user-agent"] ?? "").slice(0, 300),
       };
-      await pruneHits(RETENTION_DAYS * 24 * 60 * 60 * 1000);
-      const hits = await loadHits();
+      await pruneHits(RETENTION_DAYS * 24 * 60 * 60 * 1000, siteId);
+      const hits = await loadHits(siteId);
       const verdict = evaluateHit(hit, [...hits, hit], await ruleOptions());
-      await appendHit(hit);
+      await appendHit(hit, siteId);
       if (verdict.flagged) {
-        const result = await upsertBlock({
-          ip: hit.ip,
-          customerId: site.customerId || "",
-          campaignIds: site.campaignIds || [],
-          reasons: verdict.reasons,
-          sites: [site.id],
-          updatedAt: new Date().toISOString(),
-          synced: false,
-        });
+        const result = await upsertBlock(
+          {
+            ip: hit.ip,
+            customerId: site.customerId || "",
+            campaignIds: site.campaignIds || [],
+            reasons: verdict.reasons,
+            sites: [site.id],
+            updatedAt: new Date().toISOString(),
+            synced: false,
+          },
+          siteId,
+        );
         await alertIfNew(result, {
           site: site.id,
           host: site.host,
@@ -303,11 +339,14 @@ export async function handleRequest(req, res) {
             ip: hit.ip,
           });
           if (isSyncOk(sync)) {
-            await upsertBlock({
-              ...result.block,
-              synced: true,
-              updatedAt: new Date().toISOString(),
-            });
+            await upsertBlock(
+              {
+                ...result.block,
+                synced: true,
+                updatedAt: new Date().toISOString(),
+              },
+              siteId,
+            );
           }
         }
       }
@@ -374,34 +413,50 @@ export async function handleRequest(req, res) {
         json(res, 400, { error: "invalid_ip" });
         return;
       }
+      const siteId = normalizeSiteId(payload.site);
+      if (!siteId) {
+        json(res, 400, { error: "invalid_site" });
+        return;
+      }
       const sites = await loadSites();
-      const site = sites.find((row) => row.id === payload.site) ?? sites[0];
-      const result = await upsertBlock({
-        ip,
-        customerId: site?.customerId || "",
-        campaignIds: site?.campaignIds || [],
-        reasons: ["manual"],
-        sites: site ? [site.id] : [],
-        updatedAt: new Date().toISOString(),
-        synced: false,
-      });
+      const site = sites.find((row) => row.id === siteId) ?? {
+        id: siteId,
+        host: "",
+        customerId: "",
+        campaignIds: [],
+      };
+      const result = await upsertBlock(
+        {
+          ip,
+          customerId: site.customerId || "",
+          campaignIds: site.campaignIds || [],
+          reasons: ["manual"],
+          sites: [site.id],
+          updatedAt: new Date().toISOString(),
+          synced: false,
+        },
+        siteId,
+      );
       await alertIfNew(result, {
-        site: site?.id,
-        host: site?.host,
+        site: site.id,
+        host: site.host,
         dashboardUrl: dashboardLink(origin),
       });
-      if (adsConfigured() && site?.customerId && site.campaignIds?.length) {
+      if (adsConfigured() && site.customerId && site.campaignIds?.length) {
         const sync = await excludeIpOnCampaigns({
           customerId: site.customerId,
           campaignIds: site.campaignIds,
           ip,
         });
         if (isSyncOk(sync)) {
-          await upsertBlock({
-            ...result.block,
-            synced: true,
-            updatedAt: new Date().toISOString(),
-          });
+          await upsertBlock(
+            {
+              ...result.block,
+              synced: true,
+              updatedAt: new Date().toISOString(),
+            },
+            siteId,
+          );
         }
       }
       json(res, 201, { ok: true });
@@ -409,7 +464,12 @@ export async function handleRequest(req, res) {
     }
 
     if (url.pathname === "/api/blocks") {
-      json(res, 200, await loadBlocks());
+      const siteId = normalizeSiteId(url.searchParams.get("site"));
+      if (!siteId) {
+        json(res, 400, { error: "invalid_site" });
+        return;
+      }
+      json(res, 200, await loadBlocks(siteId));
       return;
     }
 
@@ -423,11 +483,21 @@ export async function handleRequest(req, res) {
       return;
     }
     if (url.pathname === "/api/hits") {
-      json(res, 200, await loadHits());
+      const siteId = normalizeSiteId(url.searchParams.get("site"));
+      if (!siteId) {
+        json(res, 400, { error: "invalid_site" });
+        return;
+      }
+      json(res, 200, await loadHits(siteId));
       return;
     }
     if (url.pathname === "/export.csv") {
-      const blocks = await loadBlocks();
+      const siteId = normalizeSiteId(url.searchParams.get("site"));
+      if (!siteId) {
+        json(res, 400, { error: "invalid_site" });
+        return;
+      }
+      const blocks = await loadBlocks(siteId);
       const csv = ["ip,reasons,sites,customerId,synced"]
         .concat(
           blocks.map((row) =>
