@@ -156,12 +156,122 @@ export const SHARED_STYLE = `
     }
 `;
 
+const INSTALL_COPY = {
+  fr: {
+    pageTitle: "GardeClic — Installer la protection Google Ads en 3 minutes",
+    topbarPill: "Protection Google Ads",
+    heroPill: "Installation en 3 minutes · Sans coder",
+    heroTitle: "Installer GardeClic sur votre site",
+    heroLead:
+      'Protégez votre budget Google Ads contre les clics répétés et les robots. La balise ne s\'active que sur les visiteurs venant d\'une annonce Google (<code>gclid</code> / <code>gbraid</code> / <code>wbraid</code>), sans ralentir vos pages ni utiliser de cookies intrusifs.',
+    step1Pill: "Étape 1",
+    step1Title: "Copiez votre balise GardeClic",
+    step1Desc:
+      "Indiquez l'identifiant de votre site (minuscules, chiffres, <code>-</code> ou <code>_</code>) puis copiez la ligne ci-dessous :",
+    siteIdAria: "Identifiant du site",
+    copyBtn: "Copier la balise",
+    copiedBtn: "Copié !",
+    step2Pill: "Étape 2",
+    step2Title: "Collez-la dans l'en-tête (&lt;head&gt;) de votre site",
+    wpTitle: "WordPress (avec le plugin gratuit WPCode)",
+    wpStep1:
+      "Allez dans <strong>Extensions &rarr; Ajouter</strong>, installez et activez <strong>WPCode</strong> (gratuit).",
+    wpStep2:
+      "Ouvrez <strong>Code Snippets &rarr; Header &amp; Footer</strong>.",
+    wpStep3:
+      "Collez la balise dans <strong>Header</strong> puis cliquez sur <strong>Save Changes</strong>.",
+    cmsTitle: "Wix / Shopify / Webflow",
+    cmsWix:
+      "<strong>Wix :</strong> <em>Paramètres &rarr; Code personnalisé &rarr; Ajouter un code</em> &rarr; coller dans <strong>Head</strong> sur <strong>Toutes les pages</strong>.",
+    cmsShopify:
+      "<strong>Shopify :</strong> <em>Boutique en ligne &rarr; Thèmes &rarr; Modifier le code</em> &rarr; ouvrez <code>theme.liquid</code> et collez juste avant <code>&lt;/head&gt;</code>.",
+    cmsWebflow:
+      "<strong>Webflow :</strong> <em>Project Settings &rarr; Custom Code &rarr; Head Code</em> &rarr; collez puis publiez.",
+    gtmTitle: "Google Tag Manager (GTM)",
+    gtmStep1:
+      "Ouvrez votre conteneur GTM &rarr; <strong>Balises &rarr; Nouvelle</strong>.",
+    gtmStep2:
+      "Type : <strong>HTML personnalisée</strong>, collez la balise ci-dessus.",
+    gtmStep3:
+      "Déclencheur : <strong>All Pages</strong>, enregistrez puis cliquez sur <strong>Publier</strong>.",
+    step3Pill: "Étape 3",
+    step3Title: "Vérifiez que tout fonctionne",
+    step3Desc:
+      "Ouvrez votre site en ajoutant <code>?gclid=test123</code> à la fin de l'URL : GardeClic enregistre immédiatement le clic test pour votre site, de façon totalement isolée.",
+    ctaTitle: "Besoin d'un coup de main ?",
+    ctaDesc:
+      "On vérifie ensemble votre balise et vos fuites Google Ads en direct.",
+    ctaBtn: "Installer avec moi en 15 min",
+    footer: "GardeClic — Self-hosted Google Ads Click Guard",
+    defaultSite: "MON_SITE",
+  },
+  en: {
+    pageTitle: "GardeClic — Install Google Ads click protection in 3 minutes",
+    topbarPill: "Google Ads Protection",
+    heroPill: "3-minute setup · No coding",
+    heroTitle: "Install GardeClic on your site",
+    heroLead:
+      'Protect your Google Ads budget from repeated clicks and bots. The beacon only fires for visitors coming from a Google ad (<code>gclid</code> / <code>gbraid</code> / <code>wbraid</code>), with zero impact on page speed and no intrusive cookies.',
+    step1Pill: "Step 1",
+    step1Title: "Copy your GardeClic tag",
+    step1Desc:
+      "Enter your site identifier (lowercase letters, numbers, <code>-</code> or <code>_</code>) and copy the line below:",
+    siteIdAria: "Site identifier",
+    copyBtn: "Copy tag",
+    copiedBtn: "Copied!",
+    step2Pill: "Step 2",
+    step2Title: "Paste it inside your site &lt;head&gt;",
+    wpTitle: "WordPress (with the free WPCode plugin)",
+    wpStep1:
+      "Go to <strong>Plugins &rarr; Add New</strong>, install and activate <strong>WPCode</strong> (free).",
+    wpStep2:
+      "Open <strong>Code Snippets &rarr; Header &amp; Footer</strong>.",
+    wpStep3:
+      "Paste the tag into <strong>Header</strong> and click <strong>Save Changes</strong>.",
+    cmsTitle: "Wix / Shopify / Webflow",
+    cmsWix:
+      "<strong>Wix:</strong> <em>Settings &rarr; Custom Code &rarr; Add Custom Code</em> &rarr; paste in <strong>Head</strong> on <strong>All pages</strong>.",
+    cmsShopify:
+      "<strong>Shopify:</strong> <em>Online Store &rarr; Themes &rarr; Edit code</em> &rarr; open <code>theme.liquid</code> and paste right before <code>&lt;/head&gt;</code>.",
+    cmsWebflow:
+      "<strong>Webflow:</strong> <em>Project Settings &rarr; Custom Code &rarr; Head Code</em> &rarr; paste and publish.",
+    gtmTitle: "Google Tag Manager (GTM)",
+    gtmStep1:
+      "Open your GTM container &rarr; <strong>Tags &rarr; New</strong>.",
+    gtmStep2:
+      "Tag type: <strong>Custom HTML</strong>, paste the tag above.",
+    gtmStep3:
+      "Trigger: <strong>All Pages</strong>, save and click <strong>Submit / Publish</strong>.",
+    step3Pill: "Step 3",
+    step3Title: "Verify it works",
+    step3Desc:
+      "Open your site with <code>?gclid=test123</code> appended to the URL: GardeClic immediately records the test click for your site in complete isolation.",
+    ctaTitle: "Need a hand?",
+    ctaDesc:
+      "We can verify your tag and check for Google Ads click waste live together.",
+    ctaBtn: "Set it up with me in 15 min",
+    footer: "GardeClic — Self-hosted Google Ads Click Guard",
+    defaultSite: "MY_SITE",
+  },
+};
+
+export function resolveInstallLang(rawLang, acceptLanguage) {
+  const explicit = String(rawLang ?? "").trim().toLowerCase();
+  if (explicit === "fr" || explicit === "en") return explicit;
+  const header = String(acceptLanguage ?? "").trim().toLowerCase();
+  if (!header) return "fr";
+  const primary = header.split(",")[0]?.split(";")[0]?.trim() || "";
+  return primary.startsWith("fr") ? "fr" : "en";
+}
+
 /**
- * Renders the non-technical French /install guide page for clients.
+ * Renders the bilingual (FR/EN) non-technical /install guide page for clients.
  * Styled to match the AdVerdict design system, with zero admin links.
  */
-export function installPage({ origin, siteId, calcomUrl }) {
-  const safeSite = escapeHtml(siteId || "MON_SITE");
+export function installPage({ origin, siteId, calcomUrl, lang }) {
+  const activeLang = lang === "en" ? "en" : "fr";
+  const t = INSTALL_COPY[activeLang];
+  const safeSite = escapeHtml(siteId || t.defaultSite);
   const baseOrigin = origin || "https://gardeclic.nicehub.app";
   const scriptSnippet = `<script src="${baseOrigin}/s.js?site=${safeSite}" defer></script>`;
   const safeSnippet = escapeHtml(scriptSnippet);
@@ -169,21 +279,52 @@ export function installPage({ origin, siteId, calcomUrl }) {
     calcomUrl && /^https?:\/\//i.test(calcomUrl.trim()) ? calcomUrl.trim() : "";
 
   return `<!doctype html>
-<html lang="fr">
+<html lang="${activeLang}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
-  <title>GardeClic — Installer la protection Google Ads en 3 minutes</title>
+  <title>${escapeHtml(t.pageTitle)}</title>
   <style>${SHARED_STYLE}
     .wrap { max-width: 720px; margin: 0 auto; padding: 1.75rem 1.25rem 3.5rem; }
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
       margin-bottom: 2rem;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 0.14rem;
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--subtle);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.24rem 0.55rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-fg);
     }
     .hero { margin-bottom: 1.75rem; }
     h1 {
@@ -243,102 +384,154 @@ export function installPage({ origin, siteId, calcomUrl }) {
   <main class="wrap">
     <header class="topbar">
       <a class="brand-link" href="/">${brandLogoSvg()}</a>
-      <span class="pill">Protection Google Ads</span>
+      <div class="topbar-right">
+        <span class="pill" data-i18n="topbarPill">${escapeHtml(t.topbarPill)}</span>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="fr" aria-pressed="${activeLang === "fr"}">FR</button>
+          <button type="button" data-lang-btn="en" aria-pressed="${activeLang === "en"}">EN</button>
+        </div>
+      </div>
     </header>
 
     <section class="hero">
-      <span class="pill">Installation en 3 minutes · Sans coder</span>
-      <h1>Installer GardeClic sur votre site</h1>
-      <p class="lead">
-        Protégez votre budget Google Ads contre les clics répétés et les robots.
-        La balise ne s'active que sur les visiteurs venant d'une annonce Google (<code>gclid</code> / <code>gbraid</code> / <code>wbraid</code>), sans ralentir vos pages ni utiliser de cookies intrusifs.
-      </p>
+      <span class="pill" data-i18n="heroPill">${escapeHtml(t.heroPill)}</span>
+      <h1 data-i18n="heroTitle">${escapeHtml(t.heroTitle)}</h1>
+      <p class="lead" data-i18n-html="heroLead">${t.heroLead}</p>
     </section>
 
     <section class="card">
-      <span class="pill">Étape 1</span>
-      <h2>Copiez votre balise GardeClic</h2>
-      <p>Indiquez l'identifiant de votre site (minuscules, chiffres, <code>-</code> ou <code>_</code>) puis copiez la ligne ci-dessous :</p>
+      <span class="pill" data-i18n="step1Pill">${escapeHtml(t.step1Pill)}</span>
+      <h2 data-i18n="step1Title">${escapeHtml(t.step1Title)}</h2>
+      <p data-i18n-html="step1Desc">${t.step1Desc}</p>
       <div class="field-row">
-        <input id="site-id" type="text" value="${safeSite}" aria-label="Identifiant du site" pattern="[a-z0-9_-]{2,40}" />
-        <button id="copy-btn" type="button" class="btn">Copier la balise</button>
+        <input id="site-id" type="text" value="${safeSite}" aria-label="${escapeHtml(t.siteIdAria)}" pattern="[a-z0-9_-]{2,40}" />
+        <button id="copy-btn" type="button" class="btn" data-i18n="copyBtn">${escapeHtml(t.copyBtn)}</button>
       </div>
       <pre id="snippet-box">${safeSnippet}</pre>
     </section>
 
     <section class="card">
-      <span class="pill">Étape 2</span>
-      <h2>Collez-la dans l'en-tête (&lt;head&gt;) de votre site</h2>
+      <span class="pill" data-i18n="step2Pill">${escapeHtml(t.step2Pill)}</span>
+      <h2 data-i18n-html="step2Title">${t.step2Title}</h2>
 
-      <h3>WordPress (avec le plugin gratuit WPCode)</h3>
+      <h3 data-i18n="wpTitle">${escapeHtml(t.wpTitle)}</h3>
       <ol>
-        <li>Allez dans <strong>Extensions &rarr; Ajouter</strong>, installez et activez <strong>WPCode</strong> (gratuit).</li>
-        <li>Ouvrez <strong>Code Snippets &rarr; Header &amp; Footer</strong>.</li>
-        <li>Collez la balise dans <strong>Header</strong> puis cliquez sur <strong>Save Changes</strong>.</li>
+        <li data-i18n-html="wpStep1">${t.wpStep1}</li>
+        <li data-i18n-html="wpStep2">${t.wpStep2}</li>
+        <li data-i18n-html="wpStep3">${t.wpStep3}</li>
       </ol>
 
       <div class="divider"></div>
 
-      <h3>Wix / Shopify / Webflow</h3>
+      <h3 data-i18n="cmsTitle">${escapeHtml(t.cmsTitle)}</h3>
       <ul>
-        <li><strong>Wix :</strong> <em>Paramètres &rarr; Code personnalisé &rarr; Ajouter un code</em> &rarr; coller dans <strong>Head</strong> sur <strong>Toutes les pages</strong>.</li>
-        <li><strong>Shopify :</strong> <em>Boutique en ligne &rarr; Thèmes &rarr; Modifier le code</em> &rarr; ouvrez <code>theme.liquid</code> et collez juste avant <code>&lt;/head&gt;</code>.</li>
-        <li><strong>Webflow :</strong> <em>Project Settings &rarr; Custom Code &rarr; Head Code</em> &rarr; collez puis publiez.</li>
+        <li data-i18n-html="cmsWix">${t.cmsWix}</li>
+        <li data-i18n-html="cmsShopify">${t.cmsShopify}</li>
+        <li data-i18n-html="cmsWebflow">${t.cmsWebflow}</li>
       </ul>
 
       <div class="divider"></div>
 
-      <h3>Google Tag Manager (GTM)</h3>
+      <h3 data-i18n="gtmTitle">${escapeHtml(t.gtmTitle)}</h3>
       <ol>
-        <li>Ouvrez votre conteneur GTM &rarr; <strong>Balises &rarr; Nouvelle</strong>.</li>
-        <li>Type : <strong>HTML personnalisée</strong>, collez la balise ci-dessus.</li>
-        <li>Déclencheur : <strong>All Pages</strong>, enregistrez puis cliquez sur <strong>Publier</strong>.</li>
+        <li data-i18n-html="gtmStep1">${t.gtmStep1}</li>
+        <li data-i18n-html="gtmStep2">${t.gtmStep2}</li>
+        <li data-i18n-html="gtmStep3">${t.gtmStep3}</li>
       </ol>
     </section>
 
     <section class="card">
-      <span class="pill">Étape 3</span>
-      <h2>Vérifiez que tout fonctionne</h2>
-      <p style="margin-bottom:0;">
-        Ouvrez votre site en ajoutant <code>?gclid=test123</code> à la fin de l'URL : GardeClic enregistre immédiatement le clic test pour votre site, de façon totalement isolée.
-      </p>
+      <span class="pill" data-i18n="step3Pill">${escapeHtml(t.step3Pill)}</span>
+      <h2 data-i18n="step3Title">${escapeHtml(t.step3Title)}</h2>
+      <p style="margin-bottom:0;" data-i18n-html="step3Desc">${t.step3Desc}</p>
     </section>
 
     ${
       safeCalcom
         ? `<section class="card cta-card">
       <div>
-        <h2>Besoin d'un coup de main ?</h2>
-        <p>On vérifie ensemble votre balise et vos fuites Google Ads en direct.</p>
+        <h2 data-i18n="ctaTitle">${escapeHtml(t.ctaTitle)}</h2>
+        <p data-i18n="ctaDesc">${escapeHtml(t.ctaDesc)}</p>
       </div>
-      <a class="btn btn-accent" href="${escapeHtml(safeCalcom)}" target="_blank" rel="noopener noreferrer">Installer avec moi en 15 min</a>
+      <a class="btn btn-accent" href="${escapeHtml(safeCalcom)}" target="_blank" rel="noopener noreferrer" data-i18n="ctaBtn">${escapeHtml(t.ctaBtn)}</a>
     </section>`
         : ""
     }
 
-    <footer>GardeClic — Self-hosted Google Ads Click Guard</footer>
+    <footer data-i18n="footer">${escapeHtml(t.footer)}</footer>
   </main>
 
   <script>
     (function () {
+      var dict = ${JSON.stringify(INSTALL_COPY)};
+      var lang = ${JSON.stringify(activeLang)};
       var input = document.getElementById("site-id");
       var pre = document.getElementById("snippet-box");
       var btn = document.getElementById("copy-btn");
+      var langButtons = document.querySelectorAll("[data-lang-btn]");
       var base = ${JSON.stringify(baseOrigin)};
+      var hasExplicitSite = ${JSON.stringify(Boolean(siteId && siteId !== "MON_SITE" && siteId !== "MY_SITE"))};
+
       function currentTag() {
         var raw = (input.value || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-        var site = raw.length >= 2 ? raw.slice(0, 40) : "MON_SITE";
+        var site = raw.length >= 2 ? raw.slice(0, 40) : dict[lang].defaultSite;
         return '<script src="' + base + '/s.js?site=' + site + '" defer><\\/script>';
       }
+
+      function applyLang(next, persist) {
+        lang = next === "en" ? "en" : "fr";
+        var t = dict[lang];
+        document.documentElement.lang = lang;
+        document.title = t.pageTitle;
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (t[key] != null) el.textContent = t[key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n-html");
+          if (t[key] != null) el.innerHTML = t[key];
+        });
+        input.setAttribute("aria-label", t.siteIdAria);
+        if (!hasExplicitSite && (input.value === "MON_SITE" || input.value === "MY_SITE" || !input.value)) {
+          input.value = t.defaultSite;
+        }
+        pre.textContent = currentTag();
+        langButtons.forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-lang-btn") === lang));
+        });
+        if (persist) {
+          try { localStorage.setItem("gc-lang", lang); } catch (e) {}
+        }
+      }
+
+      var params = new URLSearchParams(location.search);
+      var qLang = (params.get("lang") || "").toLowerCase();
+      var stored = "";
+      try { stored = (localStorage.getItem("gc-lang") || "").toLowerCase(); } catch (e) {}
+      if (qLang === "fr" || qLang === "en") {
+        applyLang(qLang, true);
+      } else if (stored === "fr" || stored === "en") {
+        applyLang(stored, false);
+      } else if (navigator.language) {
+        applyLang(navigator.language.toLowerCase().indexOf("fr") === 0 ? "fr" : "en", false);
+      }
+
+      langButtons.forEach(function (b) {
+        b.addEventListener("click", function () {
+          applyLang(b.getAttribute("data-lang-btn"), true);
+        });
+      });
+
       input.addEventListener("input", function () {
+        hasExplicitSite = Boolean((input.value || "").trim());
         pre.textContent = currentTag();
       });
       btn.addEventListener("click", function () {
         var tag = currentTag();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(tag);
-          btn.textContent = "Copié !";
-          setTimeout(function () { btn.textContent = "Copier la balise"; }, 1800);
+          btn.textContent = dict[lang].copiedBtn;
+          setTimeout(function () { btn.textContent = dict[lang].copyBtn; }, 1800);
         }
       });
     })();

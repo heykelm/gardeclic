@@ -9,7 +9,7 @@ import {
 } from "./ads.mjs";
 import { enabledRuleNames, ruleOptions } from "./config.mjs";
 import { loadEnv } from "./env.mjs";
-import { brandLogoSvg, installPage, SHARED_STYLE } from "./install-page.mjs";
+import { brandLogoSvg, installPage, resolveInstallLang, SHARED_STYLE } from "./install-page.mjs";
 import { notifyAdmin } from "./notify.mjs";
 import { packageRoot } from "./paths.mjs";
 import { evaluateHit } from "./rules.mjs";
@@ -304,13 +304,18 @@ export async function handleRequest(req, res) {
         json(res, 400, { error: "invalid_site" });
         return;
       }
+      const lang = resolveInstallLang(
+        url.searchParams.get("lang"),
+        req.headers["accept-language"],
+      );
       html(
         res,
         200,
         installPage({
           origin: process.env.GARDECLIC_PUBLIC_ORIGIN || origin,
-          siteId: rawSite?.trim() ? siteId : "MON_SITE",
+          siteId: rawSite?.trim() ? siteId : lang === "en" ? "MY_SITE" : "MON_SITE",
           calcomUrl: process.env.CALCOM_AUDIT_URL || "",
+          lang,
         }),
       );
       return;

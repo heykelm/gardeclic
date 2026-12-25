@@ -197,18 +197,38 @@ test("KV store prefixes hits and blocks keys by siteId", async () => {
   }
 });
 
-test("GET / serves public install guide with no admin links and no HTML /admin view is exposed", async () => {
+test("GET / serves public install guide in French or English based on Accept-Language or ?lang=, with no admin links", async () => {
   await withTempServer(
     {
       GARDECLIC_DASHBOARD_KEY: "secret-admin-key",
       GARDECLIC_PUBLIC_ORIGIN: "https://gardeclic.nicehub.app",
+      CALCOM_AUDIT_URL: "https://cal.com/heykel/15min",
     },
     async (baseUrl) => {
-      const home = await fetch(`${baseUrl}/`);
+      const home = await fetch(`${baseUrl}/`, {
+        headers: { "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8" },
+      });
       assert.equal(home.status, 200);
       const homeHtml = await home.text();
+      assert.match(homeHtml, /<html lang="fr">/);
       assert.match(homeHtml, /Installer GardeClic sur votre site/);
+      assert.match(homeHtml, /Installer avec moi en 15 min/);
       assert.doesNotMatch(homeHtml, /\/admin|\/dashboard|\/api\/|\/export\.csv/);
+
+      const enHome = await fetch(`${baseUrl}/`, {
+        headers: { "Accept-Language": "en-US,en;q=0.9" },
+      });
+      assert.equal(enHome.status, 200);
+      const enHtml = await enHome.text();
+      assert.match(enHtml, /<html lang="en">/);
+      assert.match(enHtml, /Install GardeClic on your site/);
+      assert.match(enHtml, /Set it up with me in 15 min/);
+      assert.match(enHtml, /MY_SITE/);
+
+      const override = await fetch(`${baseUrl}/?lang=fr`, {
+        headers: { "Accept-Language": "en-US,en;q=0.9" },
+      });
+      assert.match(await override.text(), /<html lang="fr">/);
 
       assert.equal((await fetch(`${baseUrl}/admin`)).status, 401);
       assert.equal((await fetch(`${baseUrl}/admin?key=secret-admin-key`)).status, 404);
