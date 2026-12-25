@@ -207,7 +207,7 @@ test("GET / serves public install guide with no admin links while /admin and /da
       const home = await fetch(`${baseUrl}/`);
       assert.equal(home.status, 200);
       const homeHtml = await home.text();
-      assert.match(homeHtml, /Installer GardeClic en 3 étapes/);
+      assert.match(homeHtml, /Installer GardeClic sur votre site/);
       assert.doesNotMatch(homeHtml, /\/admin|\/dashboard|\/api\/|\/export\.csv/);
 
       assert.equal((await fetch(`${baseUrl}/admin`)).status, 401);

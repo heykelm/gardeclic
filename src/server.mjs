@@ -1,5 +1,7 @@
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import {
   adsConfigured,
   excludeIpOnCampaigns,
@@ -7,8 +9,9 @@ import {
 } from "./ads.mjs";
 import { enabledRuleNames, ruleOptions } from "./config.mjs";
 import { loadEnv } from "./env.mjs";
-import { installPage } from "./install-page.mjs";
+import { brandLogoSvg, installPage, SHARED_STYLE } from "./install-page.mjs";
 import { notifyAdmin } from "./notify.mjs";
+import { packageRoot } from "./paths.mjs";
 import { evaluateHit } from "./rules.mjs";
 import { normalizeSiteId } from "./site-id.mjs";
 import {
@@ -107,38 +110,59 @@ function dashboardPage(origin, keyQuery) {
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GardeClic</title>
-  <style>
-    body { font-family: ui-sans-serif, system-ui; margin: 2rem; background: #0f1115; color: #ececec; }
-    a { color: #9ecbff; }
-    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
-    th, td { border-bottom: 1px solid #2a2f3a; text-align: left; padding: 0.4rem 0.5rem; font-size: 0.9rem; }
-    .muted { color: #9aa3b2; }
-    code { background: #1a1f29; padding: 0.1rem 0.35rem; border-radius: 4px; }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
+  <title>GardeClic — Administration</title>
+  <style>${SHARED_STYLE}
+    .wrap { max-width: 960px; margin: 0 auto; padding: 1.75rem 1.25rem 3.5rem; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; font-size: 0.88rem; }
+    .actions a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .actions a:hover { color: var(--fg); }
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; margin: 0 0 0.3rem; }
+    h2 { font-size: 1.02rem; font-weight: 700; margin: 0 0 0.75rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid var(--border); text-align: left; padding: 0.5rem 0.6rem; font-size: 0.88rem; }
+    th { color: var(--subtle); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: 0; }
   </style>
 </head>
 <body>
-  <h1>GardeClic</h1>
-  <p class="muted">Garde les campagnes Ads : clics payants, plusieurs sites, règles nommées.</p>
-  <p>Snippet : <code>&lt;script src="${origin}/s.js" data-site="TON_ID"&gt;&lt;/script&gt;</code></p>
-  <p id="rules" class="muted"></p>
-  <p><a href="/export.csv${keyQuery}">Export CSV des IP</a>
-    · <a href="/api/sync${keyQuery}" id="sync">Sync Ads</a>
-    · <a href="/install">Guide d'installation client</a></p>
-  <form id="manual" style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
-    <input name="ip" placeholder="IP à exclure" required
-      style="padding:.4rem .6rem;border-radius:6px;border:1px solid #2a2f3a;background:#1a1f29;color:#ececec" />
-    <input name="site" placeholder="id site (ex. serru24)"
-      style="padding:.4rem .6rem;border-radius:6px;border:1px solid #2a2f3a;background:#1a1f29;color:#ececec" />
-    <button type="submit" style="padding:.4rem .8rem;border-radius:6px;border:0;background:#ececec;color:#0f1115;font-weight:600">Exclure</button>
-  </form>
-  <h2>Sites</h2>
-  <table id="sites"><thead><tr><th>id</th><th>host</th><th>Ads</th></tr></thead><tbody></tbody></table>
-  <h2>Exclusions</h2>
-  <table id="blocks"><thead><tr><th>IP</th><th>raisons</th><th>sites</th><th>sync Ads</th></tr></thead><tbody></tbody></table>
-  <h2>Derniers clics payants</h2>
-  <table id="hits"><thead><tr><th>quand</th><th>IP</th><th>site</th><th>UA</th></tr></thead><tbody></tbody></table>
+  <main class="wrap">
+    <header class="topbar">
+      <a class="brand-link" href="/admin${keyQuery}">${brandLogoSvg()}</a>
+      <nav class="actions">
+        <a href="/export.csv${keyQuery}">Export CSV</a>
+        <a href="/api/sync${keyQuery}" id="sync">Sync Ads</a>
+        <a href="/install">Guide client</a>
+      </nav>
+    </header>
+    <section class="card">
+      <h1>Administration</h1>
+      <p class="muted" style="margin:0 0 0.75rem;">Clics payants, plusieurs sites, règles nommées.</p>
+      <p style="margin:0 0 0.45rem;">Snippet : <code>&lt;script src="${origin}/s.js?site=TON_ID" defer&gt;&lt;/script&gt;</code></p>
+      <p id="rules" class="subtle" style="margin:0;"></p>
+      <form id="manual" style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+        <input name="ip" placeholder="IP à exclure" required />
+        <input name="site" placeholder="id site (ex. serru24)" />
+        <button type="submit" class="btn">Exclure</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Sites</h2>
+      <table id="sites"><thead><tr><th>id</th><th>host</th><th>Ads</th></tr></thead><tbody></tbody></table>
+    </section>
+    <section class="card">
+      <h2>Exclusions</h2>
+      <table id="blocks"><thead><tr><th>IP</th><th>raisons</th><th>sites</th><th>sync Ads</th></tr></thead><tbody></tbody></table>
+    </section>
+    <section class="card">
+      <h2>Derniers clics payants</h2>
+      <table id="hits"><thead><tr><th>quand</th><th>IP</th><th>site</th><th>UA</th></tr></thead><tbody></tbody></table>
+    </section>
+  </main>
   <script>
     const q = ${JSON.stringify(keyQuery)};
     Promise.all([
@@ -238,6 +262,22 @@ export async function handleRequest(req, res) {
 
     if (url.pathname === "/health") {
       json(res, 200, { ok: true, ads: adsConfigured(), store: storeName() });
+      return;
+    }
+
+    if (
+      (url.pathname === "/favicon.svg" ||
+        url.pathname === "/logo.svg" ||
+        url.pathname === "/apple-touch-icon.svg") &&
+      (req.method === "GET" || req.method === "HEAD")
+    ) {
+      const fileName = url.pathname.slice(1);
+      const svg = await readFile(path.join(packageRoot(), "public", fileName), "utf8");
+      res.writeHead(200, {
+        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Cache-Control": "public, max-age=86400",
+      });
+      res.end(req.method === "HEAD" ? undefined : svg);
       return;
     }
 

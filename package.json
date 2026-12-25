@@ -40,6 +40,7 @@
   },
   "files": [
     "src",
+    "public",
     "sites.example.json",
     ".env.example",
     "hosting.cidrs.example",

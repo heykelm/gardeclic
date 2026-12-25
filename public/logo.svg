@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 32" width="168" height="32" fill="none">
+  <rect width="32" height="32" rx="7" fill="#09090b"/>
+  <!-- Architectural shield guard mark -->
+  <path d="M16 7.5L23.5 10.5V16C23.5 20.5 20.3 23.6 16 25C11.7 23.6 8.5 20.5 8.5 16V10.5L16 7.5Z" stroke="#fafafa" stroke-width="2.4" stroke-linejoin="miter"/>
+  <!-- Precision guard dot (protected click signal) -->
+  <circle cx="16" cy="15.8" r="2.6" fill="#10b981"/>
+  <text x="42" y="22.5" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="19" font-weight="700" letter-spacing="-0.03em" fill="#09090b">GardeClic</text>
+</svg>
