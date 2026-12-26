@@ -4,11 +4,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { packageRoot } from "./paths.mjs";
+import { sinceUtcDay } from "./page-views.mjs";
 import { normalizeSiteId } from "./site-id.mjs";
 
 const KEYS = {
   sites: "gardeclic:sites",
   cidrs: "gardeclic:cidrs",
+  pageViews: "gardeclic:page_views",
 };
 
 function requireSiteId(siteId) {
@@ -188,4 +190,22 @@ export async function pruneHits(maxAgeMs, siteId = "default") {
   if (kept.length === hits.length) return hits.length;
   await setKey(hitsKey(id), kept);
   return kept.length;
+}
+
+export async function appendPageView(pageView) {
+  const existing = await getKey(KEYS.pageViews, []);
+  const since = sinceUtcDay(90);
+  const kept = (Array.isArray(existing) ? existing : []).filter(
+    (row) => row && String(row.day ?? "") >= since,
+  );
+  kept.push(pageView);
+  await setKey(KEYS.pageViews, kept);
+}
+
+export async function loadPageViews(days = 30) {
+  const raw = await getKey(KEYS.pageViews, []);
+  const since = sinceUtcDay(days);
+  return (Array.isArray(raw) ? raw : []).filter(
+    (row) => row && String(row.day ?? "") >= since,
+  );
 }

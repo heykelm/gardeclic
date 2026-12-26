@@ -159,6 +159,8 @@ export const SHARED_STYLE = `
 const INSTALL_COPY = {
   fr: {
     pageTitle: "GardeClic — Installer la protection Google Ads en 3 minutes",
+    metaDescription:
+      "Protégez votre budget Google Ads contre les clics répétés et les robots. Installation en 3 minutes, sans cookies intrusifs.",
     topbarPill: "Protection Google Ads",
     heroPill: "Installation en 3 minutes · Sans coder",
     heroTitle: "Installer GardeClic sur votre site",
@@ -207,6 +209,8 @@ const INSTALL_COPY = {
   },
   en: {
     pageTitle: "GardeClic — Install Google Ads click protection in 3 minutes",
+    metaDescription:
+      "Protect your Google Ads budget from repeated clicks and bots. 3-minute setup, zero intrusive cookies.",
     topbarPill: "Google Ads Protection",
     heroPill: "3-minute setup · No coding",
     heroTitle: "Install GardeClic on your site",
@@ -287,6 +291,7 @@ export function installPage({ origin, siteId, calcomUrl, lang }) {
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
   <title>${escapeHtml(t.pageTitle)}</title>
+  <meta name="description" content="${escapeHtml(t.metaDescription)}" />
   <style>${SHARED_STYLE}
     .wrap { max-width: 720px; margin: 0 auto; padding: 1.75rem 1.25rem 3.5rem; }
     .topbar {
@@ -534,6 +539,41 @@ export function installPage({ origin, siteId, calcomUrl, lang }) {
           setTimeout(function () { btn.textContent = dict[lang].copyBtn; }, 1800);
         }
       });
+
+      function sendPageView() {
+        try {
+          var refHost = "";
+          if (document.referrer) {
+            try {
+              var parsedRef = new URL(document.referrer).hostname.replace(/^www\./, "");
+              if (parsedRef && parsedRef !== location.hostname.replace(/^www\./, "")) {
+                refHost = parsedRef;
+              }
+            } catch (e) {}
+          }
+          var pvBody = JSON.stringify({
+            path: location.pathname,
+            lang: lang,
+            referrerHost: refHost
+          });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/page-view", pvBody);
+          } else {
+            fetch("/page-view", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: pvBody,
+              keepalive: true,
+              priority: "low"
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+      if (document.visibilityState === "prerender") {
+        document.addEventListener("prerenderingchange", sendPageView, { once: true });
+      } else {
+        sendPageView();
+      }
     })();
   </script>
 </body>

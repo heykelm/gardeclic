@@ -11,15 +11,18 @@ import { enabledRuleNames, ruleOptions } from "./config.mjs";
 import { loadEnv } from "./env.mjs";
 import { brandLogoSvg, installPage, resolveInstallLang, SHARED_STYLE } from "./install-page.mjs";
 import { notifyAdmin } from "./notify.mjs";
+import { sanitizePageViewInput, summarizePageViews } from "./page-views.mjs";
 import { packageRoot } from "./paths.mjs";
 import { evaluateHit } from "./rules.mjs";
 import { normalizeSiteId } from "./site-id.mjs";
 import {
   appendHit,
+  appendPageView,
   ensureData,
   loadBlocks,
   loadHits,
   loadHitsForEvaluation,
+  loadPageViews,
   loadSites,
   pruneHits,
   storeName,
@@ -323,6 +326,34 @@ export async function handleRequest(req, res) {
 
     await ensureData();
 
+    if (url.pathname === "/page-view" && req.method === "POST") {
+      const raw = await readBody(req);
+      let payload = {};
+      try {
+        payload = JSON.parse(raw || "{}");
+      } catch {
+        json(res, 400, { error: "invalid_json" });
+        return;
+      }
+      const salt =
+        process.env.GARDECLIC_ANALYTICS_SALT ||
+        process.env.GARDECLIC_DASHBOARD_KEY ||
+        "gardeclic-pv";
+      const pageView = sanitizePageViewInput(payload, {
+        ip: clientIp(req),
+        ua: String(req.headers["user-agent"] ?? "").slice(0, 300),
+        salt,
+      });
+      try {
+        await appendPageView(pageView);
+      } catch {
+        // Fail-open so public visitors never see errors if DB schema is pending migration.
+      }
+      res.writeHead(204, { "Access-Control-Allow-Origin": "*" });
+      res.end();
+      return;
+    }
+
     if (url.pathname === "/collect" && req.method === "POST") {
       const raw = await readBody(req);
       let payload = {};
@@ -525,6 +556,12 @@ export async function handleRequest(req, res) {
         return;
       }
       json(res, 200, await loadHits(siteId));
+      return;
+    }
+    if (url.pathname === "/api/page-views" && req.method === "GET") {
+      const days = url.searchParams.get("days") ?? "30";
+      const rows = await loadPageViews(days);
+      json(res, 200, summarizePageViews(rows, days));
       return;
     }
     if (url.pathname === "/export.csv") {

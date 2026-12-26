@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile, appendFile } from "node:fs/promises";
 import path from "node:path";
 import { dataDir, packageRoot } from "./paths.mjs";
+import { sinceUtcDay } from "./page-views.mjs";
 import { normalizeSiteId } from "./site-id.mjs";
 
 function requireSiteId(siteId) {
@@ -19,6 +20,9 @@ function blocksPath(siteId) {
 }
 function sitesPath() {
   return path.join(dataDir(), "sites.json");
+}
+function pageViewsPath() {
+  return path.join(dataDir(), "page-views.jsonl");
 }
 
 async function ensureSiteData(siteId) {
@@ -176,4 +180,31 @@ export async function pruneHits(maxAgeMs, siteId = "default") {
     kept.map((row) => JSON.stringify(row)).join("\n") + (kept.length ? "\n" : ""),
   );
   return kept.length;
+}
+
+export async function appendPageView(pageView) {
+  await mkdir(dataDir(), { recursive: true });
+  await appendFile(pageViewsPath(), `${JSON.stringify(pageView)}\n`);
+}
+
+export async function loadPageViews(days = 30) {
+  let raw = "";
+  try {
+    raw = await readFile(pageViewsPath(), "utf8");
+  } catch {
+    return [];
+  }
+  if (!raw.trim()) return [];
+  const since = sinceUtcDay(days);
+  return raw
+    .trim()
+    .split("\n")
+    .map((line) => {
+      try {
+        return JSON.parse(line);
+      } catch {
+        return null;
+      }
+    })
+    .filter((row) => row && String(row.day ?? "") >= since);
 }

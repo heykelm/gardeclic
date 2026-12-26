@@ -71,3 +71,9 @@ export async function loadExtraCidrs() {
 export async function pruneHits(maxAgeMs, siteId = "default") {
   return backend().pruneHits(maxAgeMs, siteId);
 }
+export async function appendPageView(pageView) {
+  return backend().appendPageView(pageView);
+}
+export async function loadPageViews(days = 30) {
+  return backend().loadPageViews(days);
+}

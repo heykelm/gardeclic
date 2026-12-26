@@ -8,11 +8,13 @@
  * - Sites are cached in memory for 5 minutes per warm instance.
  * - Pruning runs at most once per hour per warm instance instead of on every hit.
  */
+import { clampDays, sinceUtcDay } from "./page-views.mjs";
 import { normalizeSiteId } from "./site-id.mjs";
 
 const HITS_TABLE = "gardeclic_hits";
 const BLOCKS_TABLE = "gardeclic_blocks";
 const SITES_TABLE = "gardeclic_sites";
+const PAGE_VIEWS_TABLE = "gardeclic_page_views";
 const SITES_CACHE_TTL_MS = 5 * 60 * 1000;
 const PRUNE_INTERVAL_MS = 60 * 60 * 1000;
 const DASHBOARD_HITS_LIMIT = 200;
@@ -298,4 +300,38 @@ export async function pruneHits(maxAgeMs, siteId = "default") {
     prefer: "return=minimal",
   });
   return 0;
+}
+
+export async function appendPageView(pageView) {
+  await request(PAGE_VIEWS_TABLE, {
+    method: "POST",
+    body: [
+      {
+        id: pageView.id,
+        day: String(pageView.day ?? ""),
+        at: Math.trunc(Number(pageView.at) || Date.now()),
+        path: String(pageView.path ?? "/"),
+        lang: String(pageView.lang ?? ""),
+        referrer_host: String(pageView.referrerHost ?? ""),
+        visitor_hash: String(pageView.visitorHash ?? ""),
+      },
+    ],
+    prefer: "return=minimal",
+  });
+}
+
+export async function loadPageViews(days = 30) {
+  const since = sinceUtcDay(clampDays(days, 30));
+  const rows = await request(
+    `${PAGE_VIEWS_TABLE}?day=gte.${encodeURIComponent(since)}&select=day,path,lang,referrer_host,visitor_hash&order=at.desc&limit=5000`,
+  );
+  return Array.isArray(rows)
+    ? rows.map((row) => ({
+        day: row.day,
+        path: row.path || "/",
+        lang: row.lang || "",
+        referrerHost: row.referrer_host || "",
+        visitorHash: row.visitor_hash || "",
+      }))
+    : [];
 }

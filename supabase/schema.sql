@@ -40,6 +40,20 @@ create table if not exists public.gardeclic_sites (
   campaign_ids jsonb not null default '[]'::jsonb
 );
 
+create table if not exists public.gardeclic_page_views (
+  id uuid primary key,
+  day text not null,
+  at bigint not null,
+  path text not null default '/',
+  lang text not null default '',
+  referrer_host text not null default '',
+  visitor_hash text not null
+);
+
+create index if not exists idx_gardeclic_pv_day
+  on public.gardeclic_page_views (day, at desc);
+
 alter table public.gardeclic_hits enable row level security;
 alter table public.gardeclic_blocks enable row level security;
 alter table public.gardeclic_sites enable row level security;
+alter table public.gardeclic_page_views enable row level security;
