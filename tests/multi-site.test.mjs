@@ -214,12 +214,21 @@ test("GET / serves public install guide in French or English based on Accept-Lan
       assert.match(homeHtml, /Installer GardeClic sur votre site/);
       assert.match(homeHtml, /Installer avec moi en 15 min/);
       assert.match(homeHtml, /Protection anti-fraude Google Ads · Par NiceHub/);
-      assert.match(homeHtml, /src="\/nicehub-logo\.png"/);
+      assert.match(homeHtml, /Chauffeur VTC ou flotte \?/);
+      assert.match(homeHtml, /B2B PLATFORM/);
+      assert.match(homeHtml, /Découvrir nicehub\.app →/);
+      assert.match(homeHtml, /nhSnowDrift/);
+      assert.match(homeHtml, /nhSnowDriftSlow/);
+      assert.match(homeHtml, /prefers-reduced-motion: reduce/);
+      assert.match(homeHtml, /nicehub-b2b-btn/);
+      assert.match(homeHtml, /min-height: 44px/);
+      assert.match(homeHtml, /src="\/nicehub-logo\.png"[^>]*width="46" height="46"/);
       assert.match(homeHtml, /href="https:\/\/nicehub\.app"/);
       assert.match(homeHtml, /href="https:\/\/adverdict\.nicehub\.app"/);
       assert.match(homeHtml, /href="https:\/\/adverdict\.nicehub\.app\/mentions-legales"/);
       assert.match(homeHtml, /href="https:\/\/adverdict\.nicehub\.app\/privacy"/);
       assert.match(homeHtml, /href="https:\/\/adverdict\.nicehub\.app\/cgv"/);
+      assert.equal((homeHtml.match(/<footer\b/g) || []).length, 1);
       assert.doesNotMatch(homeHtml, /\/admin|\/dashboard|\/api\/|\/export\.csv/);
 
       const enHome = await fetch(`${baseUrl}/`, {
@@ -230,6 +239,8 @@ test("GET / serves public install guide in French or English based on Accept-Lan
       assert.match(enHtml, /<html lang="en">/);
       assert.match(enHtml, /Install GardeClic on your site/);
       assert.match(enHtml, /Set it up with me in 15 min/);
+      assert.match(enHtml, /Private chauffeur or fleet\?/);
+      assert.match(enHtml, /Explore nicehub\.app →/);
       assert.match(enHtml, /Google Ads click-fraud protection · By NiceHub/);
       assert.match(enHtml, />Legal</);
       assert.match(enHtml, />Privacy</);

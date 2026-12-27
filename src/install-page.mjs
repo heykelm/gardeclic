@@ -204,7 +204,11 @@ const INSTALL_COPY = {
     ctaDesc:
       "On vérifie ensemble votre balise et vos fuites Google Ads en direct.",
     ctaBtn: "Installer avec moi en 15 min",
-    footerAria: "Pied de page",
+    footerAria: "Pied de page NiceHub",
+    footerPromoTitle: "Chauffeur VTC ou flotte ?",
+    footerPromoDesc:
+      "Gérez réservations, dispatch et clients directs sur une seule plateforme B2B.",
+    footerPromoCta: "Découvrir nicehub.app →",
     footer: "Protection anti-fraude Google Ads · Par NiceHub",
     footerMentions: "Mentions",
     footerPrivacy: "Confidentialité",
@@ -258,7 +262,11 @@ const INSTALL_COPY = {
     ctaDesc:
       "We can verify your tag and check for Google Ads click waste live together.",
     ctaBtn: "Set it up with me in 15 min",
-    footerAria: "Footer",
+    footerAria: "NiceHub footer",
+    footerPromoTitle: "Private chauffeur or fleet?",
+    footerPromoDesc:
+      "Manage bookings, dispatch, and direct clients on one B2B platform.",
+    footerPromoCta: "Explore nicehub.app →",
     footer: "Google Ads click-fraud protection · By NiceHub",
     footerMentions: "Legal",
     footerPrivacy: "Privacy",
@@ -385,53 +393,199 @@ export function installPage({ origin, siteId, calcomUrl, lang }) {
     }
     .cta-card h2 { color: var(--fg); margin: 0 0 0.2rem; }
     .cta-card p { color: var(--muted); margin: 0; }
+    .nicehub-b2b-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+    .nicehub-b2b-copy {
+      min-width: 0;
+      flex: 1;
+    }
+    .nicehub-b2b-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fafafa;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+    .nicehub-b2b-desc {
+      font-size: 12.5px;
+      color: #d1e7dd;
+      line-height: 1.45;
+    }
+    @keyframes nhSnowDrift {
+      from { transform: translateY(-20px) translateX(0); }
+      to { transform: translateY(110px) translateX(18px); }
+    }
+    @keyframes nhSnowDriftSlow {
+      from { transform: translateY(-30px) translateX(8px); }
+      to { transform: translateY(130px) translateX(-14px); }
+    }
+    .nh-b2b-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, #f8d47c 0%, #d89b2b 100%);
+      color: #09090b;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .nicehub-b2b-btn {
+      position: relative;
+      overflow: hidden;
+      min-height: 36px;
+      padding: 7px 14px;
+      font-size: 13px;
+      white-space: nowrap;
+      background: linear-gradient(135deg, #f8d47c 0%, #d89b2b 100%) !important;
+      color: #09090b !important;
+      border-color: #eab308 !important;
+      font-weight: 700 !important;
+      box-shadow: 0 0 0 0 rgb(234 179 8 / 0.45);
+      animation: nhBtnPulse 2.8s ease-in-out infinite;
+    }
+    .nicehub-b2b-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .nicehub-b2b-btn:focus-visible {
+      outline: 2px solid #f8d47c;
+      outline-offset: 3px;
+    }
+    .nicehub-b2b-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 0.45) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: nhBtnSheen 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes nhBtnPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgb(234 179 8 / 0.42); }
+      50% { box-shadow: 0 0 0 7px rgb(234 179 8 / 0); }
+    }
+    @keyframes nhBtnSheen {
+      0%, 60% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
     .site-footer {
-      margin-top: 2rem;
-      padding-top: 1.15rem;
-      border-top: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      margin-top: 28px;
+      border-radius: 14px;
+      border: 1px solid rgb(245 201 107 / 0.38);
+      background: linear-gradient(115deg, #0b241d 0%, #113529 52%, #0b1f1a 100%);
+      color: #f4f4f5;
+      padding: 18px 20px 14px;
+    }
+    .site-footer > * {
+      position: relative;
+      z-index: 1;
+    }
+    .site-footer::before,
+    .site-footer::after {
+      content: '';
+      position: absolute;
+      inset: -40px 0 0 0;
+      pointer-events: none;
+      z-index: 0;
+      background-repeat: repeat;
+    }
+    .site-footer::before {
+      background-image:
+        radial-gradient(2px 2px at 18% 20%, rgb(255 255 255 / 0.85) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 42% 65%, rgb(255 255 255 / 0.7) 50%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 68% 30%, rgb(255 255 255 / 0.8) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 88% 75%, rgb(255 255 255 / 0.65) 50%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 28% 85%, rgb(255 255 255 / 0.75) 50%, transparent 100%);
+      background-size: 220px 110px;
+      animation: nhSnowDrift 9s linear infinite;
+    }
+    .site-footer::after {
+      background-image:
+        radial-gradient(1.4px 1.4px at 12% 50%, rgb(255 255 255 / 0.55) 50%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 56% 18%, rgb(255 255 255 / 0.6) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 78% 58%, rgb(255 255 255 / 0.5) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 94% 25%, rgb(255 255 255 / 0.55) 50%, transparent 100%);
+      background-size: 260px 130px;
+      animation: nhSnowDriftSlow 14s linear infinite;
+    }
+    .site-footer-promo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgb(255 255 255 / 0.12);
+    }
+    .site-footer-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem 1.25rem;
+      gap: 10px;
       flex-wrap: wrap;
-      font-size: 0.78rem;
-      color: var(--muted);
+      padding-top: 12px;
+      font-size: 11.5px;
+      color: rgb(209 231 221 / 0.78);
     }
-    .site-footer a {
-      color: inherit;
+    .site-footer-meta a {
+      color: rgb(209 231 221 / 0.9);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       min-height: 24px;
       border-radius: 4px;
-      transition: color 0.12s ease;
     }
-    .site-footer a:hover { color: var(--fg); }
-    .site-footer a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
+    .site-footer-meta a:hover {
+      color: #fafafa;
+      text-decoration: underline;
+    }
+    .site-footer-meta a:focus-visible {
+      outline: 2px solid #f8d47c;
+      outline-offset: 2px;
     }
     .site-footer-right {
       display: flex;
       align-items: center;
-      gap: 0.45rem 0.75rem;
+      gap: 12px;
       flex-wrap: wrap;
     }
-    .site-footer-brand {
-      gap: 0.4rem;
-      color: var(--fg) !important;
-      font-weight: 600;
+    .site-footer-sep { color: rgb(209 231 221 / 0.4); }
+    @media (max-width: 640px) {
+      .site-footer { padding: 16px; }
+      .site-footer-promo {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .nicehub-b2b-main {
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .site-footer-promo .nicehub-b2b-btn {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
+      }
     }
-    .site-footer-brand img {
-      width: 22px;
-      height: 22px;
-      aspect-ratio: 1 / 1;
-      border-radius: 5px;
-      display: block;
-      object-fit: cover;
-      flex-shrink: 0;
+    @media (prefers-reduced-motion: reduce) {
+      .site-footer::before,
+      .site-footer::after,
+      .nicehub-b2b-btn,
+      .nicehub-b2b-btn::after { animation: none !important; }
+      .nicehub-b2b-btn:hover { transform: none; }
     }
-    .site-footer-sep { color: var(--border-strong); }
   </style>
 </head>
 <body>
@@ -516,17 +670,27 @@ export function installPage({ origin, siteId, calcomUrl, lang }) {
     </main>
 
     <footer class="site-footer" aria-label="${escapeHtml(t.footerAria)}">
-      <span data-i18n="footer">${escapeHtml(t.footer)}</span>
-      <div class="site-footer-right">
-        <a class="site-footer-brand" href="https://nicehub.app" target="_blank" rel="noopener noreferrer">
-          <img src="/nicehub-logo.png" alt="NiceHub" width="22" height="22" loading="lazy" decoding="async" />
-          <span>nicehub.app</span>
-        </a>
-        <span class="site-footer-sep" aria-hidden="true">·</span>
-        <a href="https://adverdict.nicehub.app" target="_blank" rel="noopener noreferrer">AdVerdict</a>
-        <a href="https://adverdict.nicehub.app/mentions-legales" target="_blank" rel="noopener noreferrer" data-i18n="footerMentions">${escapeHtml(t.footerMentions)}</a>
-        <a href="https://adverdict.nicehub.app/privacy" target="_blank" rel="noopener noreferrer" data-i18n="footerPrivacy">${escapeHtml(t.footerPrivacy)}</a>
-        <a href="https://adverdict.nicehub.app/cgv" target="_blank" rel="noopener noreferrer" data-i18n="footerTerms">${escapeHtml(t.footerTerms)}</a>
+      <div class="site-footer-promo">
+        <div class="nicehub-b2b-main">
+          <img src="/nicehub-logo.png" alt="NiceHub" width="46" height="46" loading="lazy" decoding="async" style="width:46px;height:46px;aspect-ratio:1/1;border-radius:11px;flex-shrink:0;display:block;object-fit:cover;box-shadow:0 4px 12px rgb(0 0 0 / 0.35);" />
+          <div class="nicehub-b2b-copy">
+            <div class="nicehub-b2b-title"><span data-i18n="footerPromoTitle">${escapeHtml(t.footerPromoTitle)}</span><span class="nh-b2b-pill">B2B PLATFORM</span></div>
+            <div class="nicehub-b2b-desc" data-i18n="footerPromoDesc">${escapeHtml(t.footerPromoDesc)}</div>
+          </div>
+        </div>
+        <a class="btn nicehub-b2b-btn" href="https://nicehub.app" target="_blank" rel="noopener noreferrer" data-i18n="footerPromoCta" style="white-space:nowrap;">${escapeHtml(t.footerPromoCta)}</a>
+      </div>
+      <div class="site-footer-meta">
+        <span data-i18n="footer">${escapeHtml(t.footer)}</span>
+        <div class="site-footer-right">
+          <a href="https://adverdict.nicehub.app" target="_blank" rel="noopener noreferrer">AdVerdict</a>
+          <span class="site-footer-sep" aria-hidden="true">·</span>
+          <a href="https://adverdict.nicehub.app/mentions-legales" target="_blank" rel="noopener noreferrer" data-i18n="footerMentions">${escapeHtml(t.footerMentions)}</a>
+          <span class="site-footer-sep" aria-hidden="true">·</span>
+          <a href="https://adverdict.nicehub.app/privacy" target="_blank" rel="noopener noreferrer" data-i18n="footerPrivacy">${escapeHtml(t.footerPrivacy)}</a>
+          <span class="site-footer-sep" aria-hidden="true">·</span>
+          <a href="https://adverdict.nicehub.app/cgv" target="_blank" rel="noopener noreferrer" data-i18n="footerTerms">${escapeHtml(t.footerTerms)}</a>
+        </div>
       </div>
     </footer>
   </div>
