@@ -213,6 +213,13 @@ test("GET / serves public install guide in French or English based on Accept-Lan
       assert.match(homeHtml, /<html lang="fr">/);
       assert.match(homeHtml, /Installer GardeClic sur votre site/);
       assert.match(homeHtml, /Installer avec moi en 15 min/);
+      assert.match(homeHtml, /Protection anti-fraude Google Ads · Par NiceHub/);
+      assert.match(homeHtml, /src="\/nicehub-logo\.png"/);
+      assert.match(homeHtml, /href="https:\/\/nicehub\.app"/);
+      assert.match(homeHtml, /href="https:\/\/adverdict\.nicehub\.app"/);
+      assert.match(homeHtml, /href="https:\/\/adverdict\.nicehub\.app\/mentions-legales"/);
+      assert.match(homeHtml, /href="https:\/\/adverdict\.nicehub\.app\/privacy"/);
+      assert.match(homeHtml, /href="https:\/\/adverdict\.nicehub\.app\/cgv"/);
       assert.doesNotMatch(homeHtml, /\/admin|\/dashboard|\/api\/|\/export\.csv/);
 
       const enHome = await fetch(`${baseUrl}/`, {
@@ -223,7 +230,21 @@ test("GET / serves public install guide in French or English based on Accept-Lan
       assert.match(enHtml, /<html lang="en">/);
       assert.match(enHtml, /Install GardeClic on your site/);
       assert.match(enHtml, /Set it up with me in 15 min/);
+      assert.match(enHtml, /Google Ads click-fraud protection · By NiceHub/);
+      assert.match(enHtml, />Legal</);
+      assert.match(enHtml, />Privacy</);
+      assert.match(enHtml, />Terms</);
       assert.match(enHtml, /MY_SITE/);
+
+      const logoGet = await fetch(`${baseUrl}/nicehub-logo.png`);
+      assert.equal(logoGet.status, 200);
+      assert.equal(logoGet.headers.get("content-type"), "image/png");
+      const logoBuf = await logoGet.arrayBuffer();
+      assert.ok(logoBuf.byteLength > 30000);
+
+      const logoHead = await fetch(`${baseUrl}/nicehub-logo.png`, { method: "HEAD" });
+      assert.equal(logoHead.status, 200);
+      assert.equal(logoHead.headers.get("content-type"), "image/png");
 
       const override = await fetch(`${baseUrl}/?lang=fr`, {
         headers: { "Accept-Language": "en-US,en;q=0.9" },

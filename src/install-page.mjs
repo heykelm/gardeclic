@@ -204,7 +204,11 @@ const INSTALL_COPY = {
     ctaDesc:
       "On vérifie ensemble votre balise et vos fuites Google Ads en direct.",
     ctaBtn: "Installer avec moi en 15 min",
-    footer: "GardeClic — Self-hosted Google Ads Click Guard",
+    footerAria: "Pied de page",
+    footer: "Protection anti-fraude Google Ads · Par NiceHub",
+    footerMentions: "Mentions",
+    footerPrivacy: "Confidentialité",
+    footerTerms: "CGV",
     defaultSite: "MON_SITE",
   },
   en: {
@@ -254,7 +258,11 @@ const INSTALL_COPY = {
     ctaDesc:
       "We can verify your tag and check for Google Ads click waste live together.",
     ctaBtn: "Set it up with me in 15 min",
-    footer: "GardeClic — Self-hosted Google Ads Click Guard",
+    footerAria: "Footer",
+    footer: "Google Ads click-fraud protection · By NiceHub",
+    footerMentions: "Legal",
+    footerPrivacy: "Privacy",
+    footerTerms: "Terms",
     defaultSite: "MY_SITE",
   },
 };
@@ -377,16 +385,57 @@ export function installPage({ origin, siteId, calcomUrl, lang }) {
     }
     .cta-card h2 { color: var(--fg); margin: 0 0 0.2rem; }
     .cta-card p { color: var(--muted); margin: 0; }
-    footer {
+    .site-footer {
       margin-top: 2rem;
-      text-align: center;
-      color: var(--subtle);
-      font-size: 0.82rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
+    .site-footer a {
+      color: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 4px;
+      transition: color 0.12s ease;
+    }
+    .site-footer a:hover { color: var(--fg); }
+    .site-footer a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .site-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem 0.75rem;
+      flex-wrap: wrap;
+    }
+    .site-footer-brand {
+      gap: 0.4rem;
+      color: var(--fg) !important;
+      font-weight: 600;
+    }
+    .site-footer-brand img {
+      width: 22px;
+      height: 22px;
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      display: block;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .site-footer-sep { color: var(--border-strong); }
   </style>
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
     <header class="topbar">
       <a class="brand-link" href="/">${brandLogoSvg()}</a>
       <div class="topbar-right">
@@ -398,6 +447,7 @@ export function installPage({ origin, siteId, calcomUrl, lang }) {
       </div>
     </header>
 
+    <main>
     <section class="hero">
       <span class="pill" data-i18n="heroPill">${escapeHtml(t.heroPill)}</span>
       <h1 data-i18n="heroTitle">${escapeHtml(t.heroTitle)}</h1>
@@ -463,8 +513,23 @@ export function installPage({ origin, siteId, calcomUrl, lang }) {
         : ""
     }
 
-    <footer data-i18n="footer">${escapeHtml(t.footer)}</footer>
-  </main>
+    </main>
+
+    <footer class="site-footer" aria-label="${escapeHtml(t.footerAria)}">
+      <span data-i18n="footer">${escapeHtml(t.footer)}</span>
+      <div class="site-footer-right">
+        <a class="site-footer-brand" href="https://nicehub.app" target="_blank" rel="noopener noreferrer">
+          <img src="/nicehub-logo.png" alt="NiceHub" width="22" height="22" loading="lazy" decoding="async" />
+          <span>nicehub.app</span>
+        </a>
+        <span class="site-footer-sep" aria-hidden="true">·</span>
+        <a href="https://adverdict.nicehub.app" target="_blank" rel="noopener noreferrer">AdVerdict</a>
+        <a href="https://adverdict.nicehub.app/mentions-legales" target="_blank" rel="noopener noreferrer" data-i18n="footerMentions">${escapeHtml(t.footerMentions)}</a>
+        <a href="https://adverdict.nicehub.app/privacy" target="_blank" rel="noopener noreferrer" data-i18n="footerPrivacy">${escapeHtml(t.footerPrivacy)}</a>
+        <a href="https://adverdict.nicehub.app/cgv" target="_blank" rel="noopener noreferrer" data-i18n="footerTerms">${escapeHtml(t.footerTerms)}</a>
+      </div>
+    </footer>
+  </div>
 
   <script>
     (function () {
@@ -497,6 +562,8 @@ export function installPage({ origin, siteId, calcomUrl, lang }) {
           if (t[key] != null) el.innerHTML = t[key];
         });
         input.setAttribute("aria-label", t.siteIdAria);
+        var footerEl = document.querySelector("footer.site-footer");
+        if (footerEl) footerEl.setAttribute("aria-label", t.footerAria);
         if (!hasExplicitSite && (input.value === "MON_SITE" || input.value === "MY_SITE" || !input.value)) {
           input.value = t.defaultSite;
         }

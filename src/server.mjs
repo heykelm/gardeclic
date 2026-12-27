@@ -284,6 +284,19 @@ export async function handleRequest(req, res) {
       return;
     }
 
+    if (
+      url.pathname === "/nicehub-logo.png" &&
+      (req.method === "GET" || req.method === "HEAD")
+    ) {
+      const png = await readFile(path.join(packageRoot(), "public", "nicehub-logo.png"));
+      res.writeHead(200, {
+        "Content-Type": "image/png",
+        "Cache-Control": "public, max-age=86400",
+      });
+      res.end(req.method === "HEAD" ? undefined : png);
+      return;
+    }
+
     if (url.pathname === "/s.js") {
       const rawSite = url.searchParams.get("site");
       const siteId = normalizeSiteId(rawSite);
