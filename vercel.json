@@ -11,5 +11,5 @@
       "destination": "/api/index?__path=/:path*"
     }
   ],
-  "ignoreCommand": "[ -z \"$VERCEL_GIT_PREVIOUS_SHA\" ] && exit 1; git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" \"$VERCEL_GIT_COMMIT_SHA\" -- . ':!*.md' ':!docs/**' ':!.agents/**' ':!.claude/**' ':!.cursor/**' ':!.github/**' ':!LICENSE' ':!.gitignore' ':!.cursorignore' && exit 0 || exit 1"
+  "ignoreCommand": "[ -z \"$VERCEL_GIT_PREVIOUS_SHA\" ] && exit 1; git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" \"$VERCEL_GIT_COMMIT_SHA\" -- . \":!*.md\" \":!docs/**\" \":!.agents/**\" \":!.cursor/**\" && exit 0 || exit 1"
 }
