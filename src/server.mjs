@@ -54,6 +54,19 @@ function text(res, status, body, type = "text/plain; charset=utf-8") {
   res.end(body);
 }
 
+function escapeXml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function resolvedPublicOrigin(origin) {
+  return (process.env.GARDECLIC_PUBLIC_ORIGIN || origin).replace(/\/$/, "");
+}
+
 function clientIp(req) {
   const forwarded = req.headers["x-forwarded-for"];
   if (typeof forwarded === "string" && forwarded.trim()) {
@@ -297,6 +310,47 @@ export async function handleRequest(req, res) {
       return;
     }
 
+    if (url.pathname === "/robots.txt" && (req.method === "GET" || req.method === "HEAD")) {
+      const siteOrigin = resolvedPublicOrigin(origin);
+      const body = [
+        "User-agent: *",
+        "Allow: /",
+        "Allow: /install",
+        "Disallow: /api",
+        "",
+        `Sitemap: ${siteOrigin}/sitemap.xml`,
+        "",
+      ].join("\n");
+      res.writeHead(200, {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
+      });
+      res.end(req.method === "HEAD" ? undefined : body);
+      return;
+    }
+
+    if (url.pathname === "/sitemap.xml" && (req.method === "GET" || req.method === "HEAD")) {
+      const siteOrigin = resolvedPublicOrigin(origin);
+      const body = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        "  <url>",
+        `    <loc>${escapeXml(`${siteOrigin}/`)}</loc>`,
+        "  </url>",
+        "  <url>",
+        `    <loc>${escapeXml(`${siteOrigin}/install`)}</loc>`,
+        "  </url>",
+        "</urlset>",
+        "",
+      ].join("\n");
+      res.writeHead(200, {
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
+      });
+      res.end(req.method === "HEAD" ? undefined : body);
+      return;
+    }
+
     if (url.pathname === "/s.js") {
       const rawSite = url.searchParams.get("site");
       const siteId = normalizeSiteId(rawSite);
@@ -328,7 +382,7 @@ export async function handleRequest(req, res) {
         res,
         200,
         installPage({
-          origin: process.env.GARDECLIC_PUBLIC_ORIGIN || origin,
+          origin: resolvedPublicOrigin(origin),
           siteId: rawSite?.trim() ? siteId : lang === "en" ? "MY_SITE" : "MON_SITE",
           calcomUrl: process.env.CALCOM_AUDIT_URL || "",
           lang,

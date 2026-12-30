@@ -271,6 +271,62 @@ test("GET / serves public install guide in French or English based on Accept-Lan
   );
 });
 
+test("GET and HEAD /robots.txt and /sitemap.xml are public even when GARDECLIC_DASHBOARD_KEY is set", async () => {
+  await withTempServer(
+    {
+      GARDECLIC_DASHBOARD_KEY: "secret-admin-key",
+      GARDECLIC_PUBLIC_ORIGIN: "https://gardeclic.nicehub.app/",
+    },
+    async (baseUrl) => {
+      const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+      assert.equal(robotsRes.status, 200);
+      assert.match(robotsRes.headers.get("content-type") ?? "", /^text\/plain\b/);
+      const robotsBody = await robotsRes.text();
+      assert.equal(
+        robotsBody,
+        [
+          "User-agent: *",
+          "Allow: /",
+          "Allow: /install",
+          "Disallow: /api",
+          "",
+          "Sitemap: https://gardeclic.nicehub.app/sitemap.xml",
+          "",
+        ].join("\n"),
+      );
+
+      const robotsHead = await fetch(`${baseUrl}/robots.txt`, { method: "HEAD" });
+      assert.equal(robotsHead.status, 200);
+      assert.equal(await robotsHead.text(), "");
+
+      const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+      assert.equal(sitemapRes.status, 200);
+      assert.match(sitemapRes.headers.get("content-type") ?? "", /^application\/xml\b/);
+      const sitemapBody = await sitemapRes.text();
+      assert.match(sitemapBody, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+      assert.match(sitemapBody, /<loc>https:\/\/gardeclic\.nicehub\.app\/<\/loc>/);
+      assert.match(sitemapBody, /<loc>https:\/\/gardeclic\.nicehub\.app\/install<\/loc>/);
+
+      const sitemapHead = await fetch(`${baseUrl}/sitemap.xml`, { method: "HEAD" });
+      assert.equal(sitemapHead.status, 200);
+      assert.equal(await sitemapHead.text(), "");
+    },
+  );
+
+  await withTempServer({ GARDECLIC_DASHBOARD_KEY: "secret-admin-key" }, async (baseUrl) => {
+    delete process.env.GARDECLIC_PUBLIC_ORIGIN;
+    const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+    assert.equal(robotsRes.status, 200);
+    assert.match(await robotsRes.text(), new RegExp(`Sitemap: ${baseUrl}/sitemap\\.xml`));
+
+    const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+    assert.equal(sitemapRes.status, 200);
+    const sitemapBody = await sitemapRes.text();
+    assert.match(sitemapBody, new RegExp(`<loc>${baseUrl}/</loc>`));
+    assert.match(sitemapBody, new RegExp(`<loc>${baseUrl}/install</loc>`));
+  });
+});
+
 test("Supabase store uses low-egress queries, return=minimal, sb_secret_ headers, and hourly prune throttle", async () => {
   const prevEnv = { ...process.env };
   const prevFetch = globalThis.fetch;
